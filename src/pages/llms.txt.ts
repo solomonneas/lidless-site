@@ -6,7 +6,7 @@ export function GET() {
   const lines: string[] = [
     '# Lidless',
     '',
-    '> Lidless is an open-source lab of MCP servers and CLIs for security, network ops, and homelab systems. Everything is MIT licensed and local-first, and agent writes are gated behind explicit confirmation.',
+    '> Lidless Labs builds open-source MCP servers, CLIs, and self-hosted apps for security, network operations, and homelabs. License and write controls are documented per project. Vervet is licensed under Apache-2.0.',
     '',
     'Lidless Labs is a project of [Escoffier Labs](https://escoffierlabs.dev).',
     '',
@@ -21,7 +21,9 @@ export function GET() {
     if (inCat.length === 0) continue;
     lines.push(`### ${cat}`, '');
     for (const t of inCat) {
-      lines.push(`- [${t.name}](https://lidless.dev/${t.slug}): ${t.oneLiner}`);
+      const href = t.href ?? `https://lidless.dev/${t.slug}`;
+      const status = t.lifecycle === 'Archived' ? ' (Archived)' : '';
+      lines.push(`- [${t.name}](${href})${status}: ${t.oneLiner}`);
     }
     lines.push('');
   }

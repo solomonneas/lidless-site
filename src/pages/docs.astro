@@ -6,7 +6,7 @@ import { graph, breadcrumbLd, canonicalFor } from '../lib/seo.ts';
 const siteUrl = (Astro.site ?? new URL(SITE.url)).toString();
 const canonical = canonicalFor(siteUrl, Astro.url.pathname);
 const description =
-  'How every Lidless tool installs, connects to an AI client, handles credentials, and gates writes. The shared setup for all Lidless MCP servers and CLIs.';
+  'Install Lidless Labs projects, configure an MCP client, and find project-specific requirements for credentials and write access.';
 const jsonLd = graph([
   { '@type': 'TechArticle', headline: 'Lidless Labs docs', description, url: canonical },
   breadcrumbLd([
@@ -15,22 +15,22 @@ const jsonLd = graph([
   ]),
 ]);
 
-const env = '        "SYSTEM_URL": "https://system.example.net",\n        "SYSTEM_API_KEY": "..."';
-const json = `{\n  "mcpServers": {\n    "<name>": {\n      "command": "npx",\n      "args": ["-y", "<tool>"],\n      "env": {\n${env}\n      }\n    }\n  }\n}`;
+const env = '        "WAZUH_URL": "https://wazuh.example.net:55000",\n        "WAZUH_USERNAME": "wazuh-user",\n        "WAZUH_PASSWORD": "your-password"';
+const json = `{\n  "mcpServers": {\n    "wazuh": {\n      "command": "npx",\n      "args": ["-y", "wazuh-mcp"],\n      "env": {\n${env}\n      }\n    }\n  }\n}`;
 const CLIENTS = [
   {
     name: 'Claude Code',
     path: 'run once in your shell; add --scope user to use it in every project',
-    cfg: 'claude mcp add <name> \\\n  -e SYSTEM_URL=https://system.example.net \\\n  -e SYSTEM_API_KEY=... \\\n  -- npx -y <tool>',
+    cfg: 'claude mcp add wazuh \\\n  -e WAZUH_URL=https://wazuh.example.net:55000 \\\n  -e WAZUH_USERNAME=wazuh-user \\\n  -e WAZUH_PASSWORD=your-password \\\n  -- npx -y wazuh-mcp',
   },
   { name: 'Claude Desktop', path: 'claude_desktop_config.json (Settings > Developer > Edit Config)', cfg: json },
   {
     name: 'Codex',
     path: '~/.codex/config.toml',
-    cfg: '[mcp_servers.<name>]\ncommand = "npx"\nargs = ["-y", "<tool>"]\n\n[mcp_servers.<name>.env]\nSYSTEM_URL = "https://system.example.net"\nSYSTEM_API_KEY = "..."',
+    cfg: '[mcp_servers.wazuh]\ncommand = "npx"\nargs = ["-y", "wazuh-mcp"]\n\n[mcp_servers.wazuh.env]\nWAZUH_URL = "https://wazuh.example.net:55000"\nWAZUH_USERNAME = "wazuh-user"\nWAZUH_PASSWORD = "your-password"',
   },
   { name: 'Cursor', path: '~/.cursor/mcp.json, or .cursor/mcp.json inside a project', cfg: json },
-  { name: 'Other', path: 'any MCP client: a stdio server with this command, args, and env', cfg: 'command:  npx\nargs:     -y <tool>\nenv:      SYSTEM_URL, SYSTEM_API_KEY, ...' },
+  { name: 'Other', path: 'Use the client’s stdio configuration format.', cfg: 'command:  npx\nargs:     -y wazuh-mcp\nenv:      WAZUH_URL, WAZUH_USERNAME, WAZUH_PASSWORD' },
 ];
 ---
 <BaseLayout title="Docs" description={description} jsonLd={jsonLd}>
@@ -39,7 +39,7 @@ const CLIENTS = [
       <div class="wrap"><div class="frame">
         <nav class="crumb" aria-label="Breadcrumb"><a href="/">Lidless Labs</a> / <span>Docs</span></nav>
         <h1>Docs</h1>
-        <p class="lede">Every Lidless tool installs, connects, and guards writes the same way. This page covers the shared parts. Each tool's own page and README list its specific commands and variables.</p>
+        <p class="lede">Use this guide to install a published package or connect a stdio MCP server. Each project's page or README lists its runtime, setup commands, and write controls.</p>
       </div></div>
     </header>
 
@@ -60,29 +60,26 @@ const CLIENTS = [
       <div class="doc">
     <section id="shape">
       <h2>How the tools are built</h2>
-      <p class="sub">The catalog has three kinds of tool. The kind decides how you install and run it.</p>
       <div class="kinds">
-        <div><div class="k mono">mcp server</div><h3>For AI clients</h3><p>Speaks the Model Context Protocol over stdio. Your client starts it as a child process, so it opens no network port.</p></div>
-        <div><div class="k mono">cli</div><h3>For shells and cron</h3><p>Several servers ship a companion CLI, such as <code class="i">proxmoxctl</code> or <code class="i">jellyctrl</code>, that reads the same environment variables.</p></div>
-        <div><div class="k mono">app</div><h3>Self-hosted</h3><p>Dashboards and workbenches like watchtower run from source on your own machine. Their README covers setup.</p></div>
+        <div><div class="k mono">mcp server</div><h3>For AI clients</h3><p>With stdio, your client starts the server as a child process. Some adapters also offer HTTP transport. Check the project's setup instructions for supported transports.</p></div>
+        <div><div class="k mono">cli</div><h3>For shells and cron</h3><p>Some MCP packages bundle a CLI, such as <code class="i">proxmoxctl</code> or <code class="i">jellyctrl</code>. Standalone CLIs such as eero-cli have their own setup.</p></div>
+        <div><div class="k mono">app</div><h3>Self-hosted</h3><p>Apps such as Watchtower have their own service and startup instructions. Other projects in the catalog include installers and shared libraries.</p></div>
       </div>
     </section>
 
     <section id="install">
       <h2>Install</h2>
-      <p class="sub">Published tools are on npm. Pick whichever of these fits how you work.</p>
+      <p class="sub">These examples use wazuh-mcp. For other tools, use the npm package name on the tool's page or follow its repository's source setup instructions.</p>
       <div class="steps">
-        <div class="step"><div class="k mono">run on demand</div><div class="code"><pre>npx -y &lt;tool&gt;</pre></div><p class="note">Nothing to install globally. Your client runs this command each time it starts the server.</p></div>
-        <div class="step"><div class="k mono">install globally</div><div class="code"><pre>npm i -g &lt;tool&gt;</pre></div><p class="note">Faster startup, and the command is on your PATH for the CLI too.</p></div>
-        <div class="step"><div class="k mono">from source</div><div class="code"><pre>git clone https://github.com/lidless-labs/&lt;tool&gt;.git
-cd &lt;tool&gt; &amp;&amp; npm install &amp;&amp; npm run build</pre></div><p class="note">For apps, and for anything not on npm yet. Check the README for the exact build steps.</p></div>
+        <div class="step"><div class="k mono">run on demand</div><div class="code"><pre>npx -y wazuh-mcp</pre></div><p class="note">Your client can run this command each time it starts the server.</p></div>
+        <div class="step"><div class="k mono">install globally</div><div class="code"><pre>npm i -g wazuh-mcp</pre></div><p class="note">A global install puts the package's commands on your PATH.</p></div>
       </div>
-      <p class="note">The Node tools need Node 20 or newer. Python tools name their version on the tool page.</p>
+      <p class="note">Runtime minimums vary. For example, misp-mcp needs Node 20.18.1 or newer, and wazuh-mcp needs Node 22 or newer.</p>
     </section>
 
     <section id="clients">
       <h2>Connect an AI client</h2>
-      <p class="sub">Any MCP client works. Swap <code class="i">&lt;tool&gt;</code> and the variables for the ones listed on the tool's page.</p>
+      <p class="sub">These examples launch wazuh-mcp over stdio. Replace the example host and credentials with your own. For another adapter, use the command and variables on its tool page.</p>
       <div class="tabs" id="clientTabs" role="tablist" aria-label="AI client">
         {CLIENTS.map((c, i) => <button type="button" role="tab" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
       </div>
@@ -108,13 +105,13 @@ cd &lt;tool&gt; &amp;&amp; npm install &amp;&amp; npm run build</pre></div><p cl
 
     <section id="gates">
       <h2>Write gates</h2>
-      <p class="sub">An agent can read freely, but it has to be told explicitly before it changes anything. Tools that can write use up to three tiers.</p>
+      <p class="sub">Write access depends on the adapter, its configuration, and its credentials.</p>
       <div class="tiers">
-        <div class="t1"><div class="k mono">read</div><h3>Open by default</h3><p>Queries, searches, and lookups work as soon as the server is connected.</p></div>
-        <div class="t2"><div class="k mono">write</div><h3><code class="i">confirm: true</code></h3><p>State-changing calls refuse to run unless the call itself passes the confirm flag.</p></div>
-        <div class="t3"><div class="k mono">destructive</div><h3>Env flag + confirm</h3><p>Deletes and irreversible actions stay off until you set the tool's opt-in variable, such as <code class="i">MISP_ALLOW_DESTRUCTIVE</code> or <code class="i">PROXMOX_ENABLE_DESTRUCTIVE</code>.</p></div>
+        <div class="t1"><h3>Read-only adapters</h3><p>wazuh-mcp provides queries and lookups without changing Wazuh resources.</p></div>
+        <div class="t2"><h3>Optional integrations</h3><p>zeek-mcp reads telemetry and enables case or event writes when you supply TheHive or MISP credentials.</p></div>
+        <div class="t3"><h3>Operation-specific gates</h3><p>proxmox-mcp requires <code class="i">confirm: true</code> for writes. Destructive calls also need <code class="i">destructive: true</code> and <code class="i">PROXMOX_ENABLE_DESTRUCTIVE=1</code>.</p></div>
       </div>
-      <p class="note">A refused call returns an error and sends nothing to your system. If you see one, the gate is doing its job. The Safety section on each tool page lists its exact flags.</p>
+      <p class="note">The Safety section on each tool page describes its supported operations and controls.</p>
     </section>
 
     <section id="tls">
@@ -126,7 +123,7 @@ cd &lt;tool&gt; &amp;&amp; npm install &amp;&amp; npm run build</pre></div><p cl
     <section id="cli">
       <h2>Scripts and cron</h2>
       <p class="sub">The companion CLIs cover the jobs you want on a schedule rather than in a chat.</p>
-      <p>They read the same environment variables as the MCP server, so one set of credentials serves both. They default to reads, which makes them safe to run from cron or CI. Each tool's README lists its commands.</p>
+      <p>Companion CLIs may share configuration with the MCP adapter. Check the CLI's command reference and credential requirements before scheduling a job.</p>
     </section>
 
     <section id="trouble">
@@ -135,7 +132,7 @@ cd &lt;tool&gt; &amp;&amp; npm install &amp;&amp; npm run build</pre></div><p cl
         <details><summary>The client doesn't show the tool</summary><p>Restart the client fully. Then check that the command in its config runs in a terminal. Desktop apps often start with a shorter PATH than your shell, so use the full path to <code class="i">npx</code> or the installed binary if it is not found.</p></details>
         <details><summary>401 or 403 from the system</summary><p>The credentials are wrong, expired, or the account lacks the role for that call. Test the same URL and key with curl, and check the account's permissions on the system itself.</p></details>
         <details><summary>Certificate or TLS errors</summary><p>The system uses a certificate your machine does not trust. See <a href="#tls" class="inl">self-signed certificates</a>.</p></details>
-        <details><summary>A call was "refused"</summary><p>It hit a write gate. Pass <code class="i">confirm: true</code> if you meant it, or set the tool's opt-in variable for destructive actions. See <a href="#gates" class="inl">write gates</a>.</p></details>
+        <details><summary>A call was "refused"</summary><p>Check the error and the project's Safety section for any required flags, credentials, or opt-ins. See <a href="#gates" class="inl">write gates</a> for examples.</p></details>
         <details><summary>It worked yesterday and now fails at startup</summary><p>Check your Node version against the tool's requirement, then check the <a href="/blog" class="inl">changelog</a> for the release you picked up.</p></details>
       </div>
     </section>
@@ -143,8 +140,8 @@ cd &lt;tool&gt; &amp;&amp; npm install &amp;&amp; npm run build</pre></div><p cl
     <section id="update">
       <h2>Updates and security</h2>
       <p class="sub">Releases are listed in the <a href="/blog" class="inl">changelog</a>.</p>
-      <div class="code"><pre>npm i -g &lt;tool&gt;@latest      # global install
-npx -y &lt;tool&gt;@latest        # on-demand; npx otherwise reuses its cache</pre></div>
+      <div class="code"><pre>npm i -g wazuh-mcp@latest   # global install
+npx -y wazuh-mcp@latest     # on demand</pre></div>
       <h3 class="h">Found a vulnerability?</h3>
       <p>Report it privately through the repository's Security tab on GitHub rather than a public issue. Bugs and feature requests go in the repo's issues.</p>
     </section>
@@ -190,10 +187,8 @@ npx -y &lt;tool&gt;@latest        # on-demand; npx otherwise reuses its cache</p
   .tiers { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--hairline); border-radius:12px; overflow:hidden; }
   .tiers > div { padding:20px 22px; }
   .tiers > div + div { border-left:1px solid var(--hairline); }
-  .tiers .k { font-size:12px; margin-bottom:10px; }
   .tiers h3 { margin:0 0 6px; font-size:15px; font-weight:500; }
   .tiers p { margin:0; font-size:14px; }
-  .t1 .k { color:#34d399; } .t2 .k { color:#fbbf24; } .t3 .k { color:#f87171; }
   .note { font-size:13px; color:var(--text-dim); margin-top:12px; }
 
   table { width:100%; border-collapse:collapse; font-size:13px; }

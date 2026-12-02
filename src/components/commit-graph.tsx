@@ -76,7 +76,7 @@ function computeLayout(commits: Commit[]): GraphRow[] {
     let commitRail = rails.indexOf(hash)
 
     if (commitRail === -1) {
-      // New branch — find first empty slot or append
+      // New branch. find first empty slot or append
       const emptySlot = rails.indexOf(null)
       if (emptySlot !== -1) {
         commitRail = emptySlot
@@ -97,7 +97,7 @@ function computeLayout(commits: Commit[]): GraphRow[] {
       }
     }
 
-    // Clear this rail — the commit has been rendered
+    // Clear this rail. the commit has been rendered
     rails[commitRail] = null
 
     // Process parents
@@ -107,7 +107,7 @@ function computeLayout(commits: Commit[]): GraphRow[] {
       // First parent continues on the same rail
       const existingRail = rails.indexOf(firstParent)
       if (existingRail !== -1) {
-        // Parent already expected on another rail — merge line
+        // Parent already expected on another rail. merge line
         edges.push({ fromRail: commitRail, toRail: existingRail, color: commitColor, type: "merge-in" })
       } else {
         // Parent takes this commit's rail
@@ -121,10 +121,10 @@ function computeLayout(commits: Commit[]): GraphRow[] {
       const parentHash = parents[p]
       const existingRail = rails.indexOf(parentHash)
       if (existingRail !== -1) {
-        // Already on a rail — draw merge line from that rail
+        // Already on a rail. draw merge line from that rail
         edges.push({ fromRail: existingRail, toRail: commitRail, color: color(existingRail), type: "merge-in" })
       } else {
-        // Needs a new rail — fork out
+        // Needs a new rail. fork out
         const emptySlot = rails.indexOf(null)
         const newRail = emptySlot !== -1 ? emptySlot : rails.length
         if (newRail >= rails.length) rails.push(null)
@@ -240,8 +240,8 @@ function RailsSVG({
         const isOutgoing = edge.fromRail === row.rail
         const x1 = rx(edge.fromRail)
         const x2 = rx(edge.toRail)
-        // Outgoing: this commit's parent is on another rail — curve from dot down to target
-        // Incoming: another rail merges into this commit — curve from top of source rail to dot
+        // Outgoing: this commit's parent is on another rail. curve from dot down to target
+        // Incoming: another rail merges into this commit. curve from top of source rail to dot
         const d = isOutgoing
           ? `M${x1},${cy} C${x1},${h} ${x2},${cy} ${x2},${h}`
           : `M${x1},${0} C${x1},${cy} ${x2},${0} ${x2},${cy}`
@@ -258,7 +258,7 @@ function RailsSVG({
       {Array.from(activeAbove).map((r) => {
         if (r === row.rail) return null
         if (activeBelow.has(r)) return null
-        // This rail ends — draw line from top to center height then stop
+        // This rail ends. draw line from top to center height then stop
         const x = rx(r)
         return (
           <line

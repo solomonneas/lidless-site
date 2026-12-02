@@ -24,9 +24,9 @@ export async function GET({ site }: { site?: URL }) {
     { loc: `${origin}/blog`, lastmod: FALLBACK_LASTMOD, priority: '0.6' },
     { loc: `${origin}/docs`, lastmod: FALLBACK_LASTMOD, priority: '0.6' },
     // Only tools with at least one release: empty changelog pages are noindexed.
-    ...TOOL_SLUGS.filter((slug) => newestByTool.has(slug)).map((slug) => ({
+    ...Array.from(newestByTool, ([slug, lastmod]) => ({
       loc: `${origin}/changelog/${slug}`,
-      lastmod: newestByTool.get(slug)!,
+      lastmod,
       priority: '0.5',
     })),
   ];

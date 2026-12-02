@@ -1,74 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, EXTERNAL } from '../lib/site.ts';
-import { TOOLS, CATEGORY_ORDER } from '../lib/tools.ts';
+import { TOOLS, CATEGORY_ORDER, type Category } from '../lib/tools.ts';
 import { graph, organizationLd, websiteLd } from '../lib/seo.ts';
-import { fetchLatestRelease, fetchCIStatus, fetchGitHubRepoData } from '../lib/github-data.ts';
+import { fetchLatestRelease } from '../lib/github-data.ts';
 import { parseRepo } from '../lib/releases.ts';
 
 // Homepage JSON-LD: who we are + this site.
 const jsonLd = graph([organizationLd(), websiteLd('Lidless', 'https://lidless.dev')]);
 
-const total = TOOLS.length;
+const current = TOOLS.filter((t) => t.lifecycle !== 'Archived');
 
-// Live per-tool health for the grid: last release date + CI status. Build-time,
-// static (no hydration). Cached per repo, fails soft, so a card just omits the
-// health line when there is no data.
-type Health = { updated: string | null; ci: string | null; version: string | null };
-const health = new Map<string, Health>();
+// Prefer the audited npm version for package cards. Other cards show a GitHub release.
+const versions = new Map<string, string>();
 await Promise.all(
-  TOOLS.map(async (t) => {
+  current.map(async (t) => {
+    if (t.release?.npm) {
+      versions.set(t.slug, `npm ${t.release.npm}`);
+      return;
+    }
     const p = parseRepo(t.repo);
     if (!p) return;
-    const [rel, ci, repoData] = await Promise.all([
-      fetchLatestRelease(p.owner, p.repo),
-      fetchCIStatus(p.owner, p.repo),
-      fetchGitHubRepoData(p.owner, p.repo),
-    ]);
-    // "updated" is the repo's last push (pushed_at), the same signal GitHub uses
-    // for "Updated N days ago", so it reflects real activity, not the last
-    // release. Falls back to the release date if repo data is unavailable.
-    // Version is the live latest-release tag, normalized to vX.Y.Z (handles bare
-    // v1.2.3 and prefixed tags like "proxmoxctrl v0.5.1").
-    const semver = rel?.tag.match(/\d+\.\d+\.\d+/);
-    health.set(t.slug, {
-      updated: repoData?.updatedAt ?? rel?.publishedAt ?? null,
-      ci: ci?.status ?? null,
-      version: semver ? `v${semver[0]}` : null,
-    });
+    const release = await fetchLatestRelease(p.owner, p.repo);
+    const semver = release?.tag.match(/\d+\.\d+\.\d+/);
+    const version = semver ? `v${semver[0]}` : t.release?.github;
+    if (version) versions.set(t.slug, version);
   }),
 );
 
-// Section anchors + ordinals per category, matching the nav.
-const CAT_ANCHOR: Record<string, string> = {
-  'Security / SOC': 'security',
-  'Threat Intelligence & OSINT': 'intel',
-  Network: 'network',
-  Homelab: 'homelab',
+const categoryLabels: Record<Category, { id: string; tab: string }> = {
+  'Security / SOC': { id: 'security', tab: 'SOC' },
+  'Threat Intelligence & OSINT': { id: 'intel', tab: 'Intel' },
+  Network: { id: 'network', tab: 'Network' },
+  Homelab: { id: 'homelab', tab: 'Homelab' },
+  'Maintainer tooling': { id: 'maintainers', tab: 'Maintainers' },
 };
-const CAT_SHORT: Record<string, string> = {
-  'Security / SOC': 'SOC',
-  'Threat Intelligence & OSINT': 'Intel',
-  Network: 'Network',
-  Homelab: 'Homelab',
-};
-const CAT_BLURB: Record<string, string> = {
-  'Security / SOC': 'SIEM, IDS, incident response',
-  'Threat Intelligence & OSINT': 'intel and OSINT',
-  Network: 'NMS, automation, mesh',
-  Homelab: 'hypervisor and self-hosted apps',
-};
+const groups = [
+  ...CATEGORY_ORDER.map((category) => ({
+    ...categoryLabels[category],
+    label: category,
+    tools: current.filter((t) => t.category === category),
+  })),
+  { id: 'archived', tab: 'Archived', label: 'Archived', tools: TOOLS.filter((t) => t.lifecycle === 'Archived') },
+];
 ---
 <BaseLayout title={SITE.seoTitle} description={SITE.metaDescription} jsonLd={jsonLd}>
   <main>
     <header class="hero">
       <div class="wrap">
         <div class="hero-copy">
-          <span class="pill"><b>{total} tools</b> &middot; all MIT, all local-first</span>
+          <span class="pill"><b>{current.length} open-source projects</b></span>
           <h1>Watch your whole stack<br /><span>from one agent.</span></h1>
           <p class="lede">
-            MCP servers and CLIs for the SOC, the network, and the homelab. Wazuh, MISP, TheHive,
-            LibreNMS, and Proxmox, read like a console by your AI client.
+            MCP servers, CLIs, and self-hosted apps for security, network operations, and homelabs.
           </p>
           <div class="cta">
             <a class="btn solid" href="#tools">Browse tools</a>
@@ -154,11 +138,11 @@ const CAT_BLURB: Record<string, string> = {
         <div class="sec-head">
           <div>
             <h2>Tools</h2>
-            <p>Each one wires a real system into your AI client. Writes are gated.</p>
+            <p>See the <a href="/docs">setup guide</a> for installation and client configuration.</p>
           </div>
           <div class="tabs" id="toolTabs" role="group" aria-label="Filter by category">
             <button type="button" data-cat="all" aria-pressed="true">All</button>
-            {CATEGORY_ORDER.map((c) => <button type="button" data-cat={CAT_ANCHOR[c]} aria-pressed="false">{CAT_SHORT[c]}</button>)}
+            {groups.map(({ id, tab }) => <button type="button" data-cat={id} aria-pressed="false">{tab}</button>)}
           </div>
         </div>
         <div class="filter">
@@ -167,37 +151,28 @@ const CAT_BLURB: Record<string, string> = {
         </div>
 
         <div id="toolIndex">
-          {CATEGORY_ORDER.map((cat) => {
-            const inCat = TOOLS.filter((t) => t.category === cat);
-            return (
-              <section class="sec group" id={CAT_ANCHOR[cat]} data-cat={CAT_ANCHOR[cat]}>
-                <h3 class="label">{cat}<small><span class="count">{inCat.length}</span> tools &middot; {CAT_BLURB[cat]}</small></h3>
-                <div>
-                  {inCat.map((t) => {
-                    const h = health.get(t.slug);
-                    const ext = Boolean(t.href);
-                    return (
-                      <a class="row" href={t.href ?? `/${t.slug}`} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}
-                        data-q={`${t.name} ${t.oneLiner}`.toLowerCase()}>
-                        <span class="n">{t.name}</span>
-                        <span class="d">{t.oneLiner}</span>
-                        {h?.version && <span class="v">{h.version}</span>}
-                        {t.lifecycle !== 'Active' && <span class="v">{t.lifecycle}</span>}
-                        <span class="go" aria-hidden="true">{ext ? '\u2197' : '\u2192'}</span>
-                      </a>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-          <p class="no-match mono" id="noMatch" hidden>No tools match.</p>
-        </div>
-
-        <div class="principles">
-          <div><div class="k mono">01 / read-first</div><h3>Read-only by default</h3><p>Anything that changes state needs an explicit confirm. Your agent looks before it touches.</p></div>
-          <div><div class="k mono">02 / local</div><h3>Runs on your machine</h3><p>The servers run beside your client over stdio. Credentials stay in your environment.</p></div>
-          <div><div class="k mono">03 / one shape</div><h3>Learn it once</h3><p>Every tool is configured and gated the same way. <a href="/docs">The docs</a> cover all of it.</p></div>
+          {groups.map(({ id, label, tools }) => (
+            <section class="sec group" id={id} data-cat={id}>
+              <h3 class="label">{label}<small><span class="count">{tools.length}</span> projects</small></h3>
+              <div>
+                {tools.map((t) => {
+                  const version = versions.get(t.slug);
+                  const ext = Boolean(t.href);
+                  return (
+                    <a class="row" href={t.href ?? `/${t.slug}`} target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined}
+                      data-q={`${t.name} ${t.oneLiner}`.toLowerCase()}>
+                      <span class="n">{t.name}</span>
+                      <span class="d">{t.oneLiner}</span>
+                      {version && <span class="v">{version}</span>}
+                      {t.lifecycle !== 'Active' && <span class="v">{t.lifecycle}</span>}
+                      <span class="go" aria-hidden="true">{ext ? '\u2197' : '\u2192'}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+          <p class="no-match mono" id="noMatch" hidden>No projects match.</p>
         </div>
       </div>
     </section>
@@ -264,6 +239,7 @@ const CAT_BLURB: Record<string, string> = {
     .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
     .sec-head h2 { font-size: 32px; letter-spacing: -.035em; font-weight: 600; margin: 0; }
     .sec-head p { color: var(--text-muted); margin: 6px 0 0; }
+    .sec-head p a { color: var(--text); text-decoration: underline; }
     .filter { padding: 12px 0; border-bottom: 1px solid var(--hairline); position: sticky; top: 56px; background: rgba(0, 0, 0, .85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 5; }
     .filter input { width: 100%; background: transparent; border: 0; outline: 0; color: var(--text); font-size: 14px; }
     .filter input::placeholder { color: var(--text-dim); }
@@ -271,21 +247,11 @@ const CAT_BLURB: Record<string, string> = {
     .group > .label { top: 130px; }
     .no-match { color: var(--text-dim); padding: 40px 0; }
 
-    .principles { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; margin: 40px 0 60px; }
-    .principles > div { padding: 28px; }
-    .principles > div + div { border-left: 1px solid var(--hairline); }
-    .principles h3 { margin: 0 0 6px; font-size: 15px; font-weight: 500; }
-    .principles p { margin: 0; color: var(--text-muted); font-size: 14px; }
-    .principles p a { color: var(--text); border-bottom: 1px solid var(--hairline-strong); }
-    .principles .k { font-size: 12px; color: var(--accent); margin-bottom: 14px; }
-
     @media (max-width: 860px) {
       .hero .wrap { grid-template-columns: 1fr; border: 0; }
       .hero-copy { padding: 48px 0 32px; }
       h1 { font-size: 40px; }
       .hero-eye { border-left: 0; border-top: 1px solid var(--hairline); min-height: 280px; order: -1; }
-      .principles { grid-template-columns: 1fr; }
-      .principles > div + div { border-left: 0; border-top: 1px solid var(--hairline); }
     }
   </style>
 </BaseLayout>

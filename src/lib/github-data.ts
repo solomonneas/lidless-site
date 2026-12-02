@@ -92,6 +92,9 @@ const LANGUAGE_COLORS: Record<string, string> = {
   MDX: "#fcb32c",
 }
 
+// This module also builds in projects without Node type definitions.
+declare const process: { env: { GITHUB_TOKEN?: string } }
+
 function githubHeaders() {
   return {
     Accept: "application/vnd.github.v3+json",

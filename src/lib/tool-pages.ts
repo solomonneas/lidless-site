@@ -34,7 +34,7 @@ export type ToolPage = {
   /** Optional grouped capability grid (reference, kept off the hero). */
   capabilities?: { title: string; groups: CapGroup[]; refHref?: string };
   /** Optional setup. `config` is a raw string rendered in a collapsible block. */
-  setup?: { install?: string; env?: string; config?: string; configLabel?: string };
+  setup?: { install?: string; env?: string; config?: string; configLabel?: string; start?: { label: string; command: string } };
   /** Optional safety callout (a real differentiator, not boilerplate). */
   safety?: string;
   /** Footer stat strip. */
@@ -45,8 +45,8 @@ export const PAGES: Record<string, ToolPage> = {
   'wazuh-mcp': {
     kind: 'mcp',
     value:
-      'Your Wazuh console answers one query at a time, and only if you know how to ask. wazuh-mcp hands the whole SIEM to your agent: alerts, agents, CVEs, rules, and CIS posture, answered in plain language over stdio.',
-    meta: ['28 tools', '3 resources', '3 prompts', 'read-only', 'Node 20+', 'MIT'],
+      'Query Wazuh alerts, agent inventory, vulnerabilities, and configuration assessments with wazuh-mcp.',
+    meta: ['46 read-only tools', '3 resources', '3 prompts', 'read-only', 'Node 22+', 'MIT'],
     proof: {
       type: 'session',
       label: 'representative session · claude + wazuh-mcp',
@@ -67,21 +67,21 @@ export const PAGES: Record<string, ToolPage> = {
       caption: 'Representative session. Illustrative values, RFC 5737 addresses. Your data never leaves the box.',
     },
     what:
-      'Point any MCP client at wazuh-mcp and your Wazuh SIEM/XDR becomes tools the agent can call: enumerate agents, search alerts against the Indexer, review the CVE backlog, read detection rules and decoders, and run CIS and File Integrity posture checks. It is read-only and speaks stdio, so there is no new network surface and nothing to write back into Wazuh. Compliance mappings (PCI-DSS, HIPAA, NIST 800-53, MITRE ATT&CK) ride along on every rule lookup.',
+      'The MCP adapter and wazuhctrl CLI use read-only Wazuh operations. Detection rule lookups include PCI-DSS, HIPAA, NIST 800-53, and MITRE ATT&CK mappings. The MCP adapter supports stdio and an optional authenticated HTTP listener.',
     capabilities: {
-      title: '28 tools across the deployment',
+      title: '46 read-only tools across the deployment',
       groups: [
-        { name: 'Agents & inventory', count: '9 tools', desc: 'Enumerate agents and pull Syscollector OS, packages, processes, ports, and hotfixes.' },
-        { name: 'Alerts & vulnerabilities', count: '5 tools', desc: 'Search alerts by time, level, agent, and rule via the Indexer. Query the CVE inventory by severity and package.' },
-        { name: 'Detection content', count: '4 tools', desc: 'Browse rules and decoders with level/group filters and full compliance mappings.' },
-        { name: 'Posture & integrity', count: '4 tools', desc: 'SCA policies and per-check remediation, File Integrity Monitoring, and rootcheck findings.' },
-        { name: 'Manager & diagnostics', count: '6 tools', desc: 'Manager logs and config (secrets redacted), agent groups, version, and a sanitized connection check.' },
+        { name: 'Agents & inventory', desc: 'Enumerate agents and pull Syscollector OS, packages, processes, ports, users, groups, services, and hotfixes.' },
+        { name: 'Alerts & vulnerabilities', desc: 'Search alerts by time, level, agent, and rule via the Indexer. Query the CVE inventory by severity and package.' },
+        { name: 'Detection content', desc: 'Browse rules and decoders with level/group filters and full compliance mappings.' },
+        { name: 'Posture & integrity', desc: 'SCA policies and per-check remediation, File Integrity Monitoring, and rootcheck findings.' },
+        { name: 'Manager & diagnostics', desc: 'Manager logs and config (secrets redacted), processing statistics, daemon and cluster health, agent groups, and a sanitized connection check.' },
       ],
       refHref: 'https://github.com/lidless-labs/wazuh-mcp#tools',
     },
     setup: {
-      install: 'npm i -g wazuh-mcp        # or: npx wazuh-mcp',
-      env: 'Configure with WAZUH_URL, WAZUH_USERNAME, WAZUH_PASSWORD. Add WAZUH_INDEXER_URL to enable alert and vulnerability search.',
+      install: 'npm i -g wazuh-mcp',
+      env: 'Requires Node 22 or newer. Configure with WAZUH_URL, WAZUH_USERNAME, WAZUH_PASSWORD. Add WAZUH_INDEXER_URL to enable alert and vulnerability search.',
       configLabel: 'MCP client config (Claude Desktop, Claude Code, OpenClaw, Codex)',
       config: `{
   "mcpServers": {
@@ -100,7 +100,7 @@ export const PAGES: Record<string, ToolPage> = {
     safety:
       'Built for pointing an LLM at security data. Sensitive fields (IPs, full logs, hashes, command lines, secrets) are minimized by default and returned only on explicit opt-in. Alert content that originated on a monitored endpoint is wrapped in untrusted-data markers, so a malicious log line cannot hijack the agent reading it.',
     specs: [
-      { n: '28', l: 'MCP tools' },
+      { n: '46', l: 'MCP tools' },
       { n: '3', l: 'resources' },
       { n: '3', l: 'prompts' },
       { n: '0', l: 'writes' },
@@ -115,7 +115,7 @@ export const PAGES: Record<string, ToolPage> = {
       "3 resources",
       "3 prompts",
       "write-gated",
-      "Node 20+",
+      "Node 20.18.1+",
       "MIT"
     ],
     "what": "Point any MCP client at misp-mcp and your MISP threat-intelligence instance becomes tools the agent can call: search events and attributes, correlate a value across every event, attach MITRE ATT&CK galaxy clusters, check warninglists for false positives, and export indicators as Suricata, Snort, STIX, CSV, RPZ, or hash lists. It talks to MISP's own REST API and speaks stdio, so there is no new listening service. Unlike a generic HTTP wrapper it ships 36 purpose-built tools plus MISP-aware resources and prompts, and read paths are safe by default while destructive writes (delete, publish, tag-removal) refuse to run without an explicit confirmation flag.",
@@ -182,7 +182,7 @@ export const PAGES: Record<string, ToolPage> = {
       "refHref": "https://github.com/lidless-labs/misp-mcp#tools"
     },
     "setup": {
-      "install": "npm i -g misp-mcp  (or npx -y misp-mcp)",
+      "install": "npm i -g misp-mcp",
       "env": "Configure with MISP_URL and MISP_API_KEY. Set MISP_VERIFY_SSL=false for self-signed certs.",
       "configLabel": "MCP client config",
       "config": "{ \"mcpServers\": { \"misp\": { \"command\": \"npx\", \"args\": [\"-y\", \"misp-mcp\"], \"env\": { \"MISP_URL\": \"https://misp.example.com\", \"MISP_API_KEY\": \"your-api-key-here\", \"MISP_VERIFY_SSL\": \"false\" } } } }"
@@ -218,7 +218,7 @@ export const PAGES: Record<string, ToolPage> = {
       "Node 20+",
       "MIT"
     ],
-    "what": "Point any MCP client at suricata-mcp and your Suricata IDS/IPS and Zeek NSM logs become tools the agent can call: query alerts, flows, and protocol records; investigate a host or a single alert; and cross-correlate Suricata alerts against Zeek conn/dns/http/ssl by IP pair and time window. Why: a SOC analyst working a single alert normally greps EVE JSON and stitches together flow and protocol context by hand, which does not scale under pressure. How it differs: instead of a dashboard or a one-shot log shipper, it reads your own log files locally and layers detection analytics on top, C2 beaconing, DGA via Shannon entropy, data exfiltration, and lateral movement, so the model does the pivoting. It is read-only by default and speaks stdio, so there is no new network surface, and it drops into Claude Desktop, Claude Code, Codex CLI, OpenClaw, or Hermes.",
+    "what": "The server reads local Suricata EVE and Zeek logs. It correlates alerts with flows and protocol records by IP pair and time window, and checks for beaconing, suspicious DNS names, exfiltration, and lateral movement. The stdio adapter starts in read-only mode.",
     "proof": {
       "type": "session",
       "label": "representative session · claude + suricata-mcp",
@@ -626,7 +626,7 @@ export const PAGES: Record<string, ToolPage> = {
       "Node 20+",
       "MIT"
     ],
-    "what": "Point any MCP client at zeek-mcp and your Zeek and Suricata sensor becomes tools the agent can call: search connection, DNS, HTTP, SSL, files, notice, and SSH logs, follow a connection UID across every log type, and cross-reference Suricata alerts back to the Zeek context that explains them. It exists because network telemetry lives in dense per-protocol log files that are tedious to grep under pressure, and an LLM is good at pivoting across them once you give it structured access. It differs from a generic log-reader MCP by speaking Zeek and Suricata natively: it parses both TSV and JSON, matches CIDR and wildcards with IPv6 support, walks gzipped and date-rotated archives, and ships purpose-built detections (beaconing by interval regularity, DNS tunneling by entropy, JA3 hunting, anomaly and baseline analysis) instead of handing the model raw text. It is read-only against your telemetry and speaks stdio, so there is no new network surface; the only writes are the optional TheHive and MISP tools, and only when you supply credentials.",
+    "what": "Search Zeek connection, DNS, HTTP, SSL, files, notice, and SSH logs, follow a connection UID across log types, and pivot from Suricata alerts to Zeek records. The stdio adapter reads TSV, JSON, and gzip archives, supports CIDR and IPv6 searches, and includes detection and baseline analysis. Credentials enable optional TheHive and MISP writes.",
     "proof": {
       "type": "session",
       "label": "representative session · claude + zeek-mcp",
@@ -750,7 +750,7 @@ export const PAGES: Record<string, ToolPage> = {
       ],
       "caption": "Representative session. Illustrative values, RFC 5737 addresses. Lookups query public records; the graph is written to your disk and never leaves the box."
     },
-    "what": "maltego-mcp is an MCP server that lets an LLM author Maltego .mtgx graph files and run primitive OSINT lookups (whois, DNS, ASN, crt.sh) from inside an agent session. It exists because graph-driven investigation in Maltego Desktop is normally point-and-click work, and an agent already reasoning over indicators should produce the graph itself rather than dictate clicks. Unlike a Maltego transform pack, it lives in the agent layer first: the graph is built by tool calls and saved to disk, so it works on the Basic plan with no paid connectors, and an optional Phase B TRX pack (.mtz) adds native right-click pivots into MISP, TheHive, Cortex, and ATT&CK for teams that want them. The same package ships maltegoctl, a read-only CLI that exposes only the lookups and a .mtgx inspector for shells, cron, and CI.",
+    "what": "The MCP server builds Maltego .mtgx graphs locally and queries public WHOIS, DNS, ASN, and certificate records. It works with Maltego Basic. An optional transform pack adds right-click pivots into MISP, TheHive, Cortex, and ATT&CK. The maltegoctl CLI provides read-only lookups and a graph inspector.",
     "capabilities": {
       "title": "13 tools across two layers",
       "groups": [
@@ -810,16 +810,16 @@ export const PAGES: Record<string, ToolPage> = {
   },
   "proxmox-mcp": {
     "kind": "mcp",
-    "value": "Driving a Proxmox cluster from the web UI means clicking through nodes, guests, and task logs one panel at a time. proxmox-mcp hands the whole cluster to your agent over API-token auth: inventory VMs and containers, boot or clone a guest, trace a UPID, and manage snapshots and backups in plain language, with a three-tier write gate so nothing changes state by accident.",
+    "value": "Inspect Proxmox nodes, VMs, and containers and manage guest lifecycle with confirmation gates.",
     "meta": [
       "96 tools",
-      "4 write tiers",
+      "4 access tiers",
       "read-only CLI",
       "stdio",
       "Node 20+",
       "MIT"
     ],
-    "what": "proxmox-mcp is an MCP server that turns a Proxmox VE cluster into tools an agent can call: cluster and node status, VM and LXC inventory, configs, RRD metrics, task tracing, snapshots, backups, gated guest reads and shell exec, and full provision/clone/destroy lifecycle, all over Proxmox API-token auth. It exists because your homelab lives in Proxmox and you want an assistant to inventory it or boot a guest without you clicking through the web UI or handing it a root shell. What sets it apart is the write-safety model: 96 tools split across four tiers where reads are open, safe writes need confirm: true, and destructive ops need confirm: true plus destructive: true plus a process-level PROXMOX_ENABLE_DESTRUCTIVE=1 env flag, so a hallucinated call fails closed before any HTTP traffic reaches Proxmox.",
+    "what": "The npm package and GitHub tag v0.12.0 expose 96 tools. The current source branch (master) exposes 102. The tools authenticate with Proxmox API tokens and apply separate gates to ordinary reads, guest reads, writes, and destructive operations. The proxmoxctl CLI provides read-only access for scripts.",
     "proof": {
       "type": "session",
       "label": "representative session · claude + proxmox-mcp",
@@ -846,7 +846,7 @@ export const PAGES: Record<string, ToolPage> = {
       "caption": "Representative session. Illustrative values, RFC 5737 addresses. The write took confirm: true; destructive tools stay gated behind an env flag."
     },
     "capabilities": {
-      "title": "96 tools across four write tiers",
+      "title": "96 tools in v0.12.0 across four access tiers",
       "groups": [
         {
           "name": "Cluster & guest reads",
@@ -874,10 +874,10 @@ export const PAGES: Record<string, ToolPage> = {
           "desc": "Destroy, force-stop, rollback, delete snapshot/volume/storage, node power. Require confirm + destructive + PROXMOX_ENABLE_DESTRUCTIVE=1."
         }
       ],
-      "refHref": "https://github.com/lidless-labs/proxmox-mcp#tool-list-96-tools-verified-against-source"
+      "refHref": "https://github.com/lidless-labs/proxmox-mcp"
     },
     "setup": {
-      "install": "npm i -g @solomonneas/proxmox-mcp   (or npx -y @solomonneas/proxmox-mcp)",
+      "install": "npm i -g @solomonneas/proxmox-mcp",
       "env": "Set PROXMOX_URL, PROXMOX_TOKEN_ID, PROXMOX_TOKEN_SECRET (all required). PROXMOX_TLS_INSECURE=false for homelab self-signed certs; PROXMOX_ENABLE_DESTRUCTIVE=1 to unlock tier-3.",
       "configLabel": "MCP client config",
       "config": "{ \"mcpServers\": { \"proxmox\": { \"command\": \"npx\", \"args\": [\"-y\", \"@solomonneas/proxmox-mcp\"], \"env\": { \"PROXMOX_URL\": \"https://192.0.2.10:8006\", \"PROXMOX_TOKEN_ID\": \"pve-admin@pam!api-token-1\", \"PROXMOX_TOKEN_SECRET\": \"00000000-0000-0000-0000-000000000000\", \"PROXMOX_TLS_INSECURE\": \"false\" } } } }"
@@ -913,7 +913,7 @@ export const PAGES: Record<string, ToolPage> = {
       "13 tools",
       "10 reads / 3 gated writes",
       "write-gated",
-      "Node 20+",
+      "Node 20.18.1+",
       "MIT"
     ],
     "proof": {
@@ -947,7 +947,7 @@ export const PAGES: Record<string, ToolPage> = {
       ],
       "caption": "Representative session. Illustrative values, RFC 5737 addresses. Reads are open, writes need confirm: true, and your token never leaves the box."
     },
-    "what": "Point any MCP client, or a plain shell, at librenms-mcp and your LibreNMS instance becomes a scriptable control surface instead of a UI you have to click through. It authenticates with a LibreNMS API token, talks to the `/api/v0` REST API under the hood, and exposes 13 named tools that emit structured data an agent can reason over or human-readable tables you can pipe. It differs from handing an agent a generic HTTP tool and the raw token in the way that matters once a write is possible: every write is refused unless the call carries `confirm: true`, every argument is bounds- and enum-checked against a published TypeBox schema before a URL is built, and the token is redacted from all output, so a hallucinated tool call cannot change your monitoring state by accident. The read-only `librenmsctrl` CLI shares the same client core for cron and CI.",
+    "what": "The adapter uses a LibreNMS API token and validates arguments against TypeBox schemas. It exposes 13 tools and requires confirmation for writes. The librenmsctrl CLI shares the client code and provides read-only output for cron and CI.",
     "capabilities": {
       "title": "13 tools across the monitoring surface",
       "groups": [
@@ -976,7 +976,7 @@ export const PAGES: Record<string, ToolPage> = {
     },
     "setup": {
       "install": "npm install -g @solomonneas/librenms-mcp",
-      "env": "Needs Node 20+ and two env vars: LIBRENMS_URL and LIBRENMS_TOKEN (start with a Read Only token role). LIBRENMS_TLS_INSECURE=true is optional for homelab self-signed certs.",
+      "env": "Needs Node 20.18.1+ and two env vars: LIBRENMS_URL and LIBRENMS_TOKEN (start with a Read Only token role). LIBRENMS_TLS_INSECURE=true is optional for homelab self-signed certs.",
       "configLabel": "MCP client config",
       "config": "{ \"mcpServers\": { \"librenms\": { \"command\": \"npx\", \"args\": [\"-y\", \"@solomonneas/librenms-mcp\"], \"env\": { \"LIBRENMS_URL\": \"https://librenms.example.local\", \"LIBRENMS_TOKEN\": \"<your-api-token>\" } } } }"
     },
@@ -1015,7 +1015,7 @@ export const PAGES: Record<string, ToolPage> = {
       "Node 20+",
       "MIT"
     ],
-    "what": "Point any MCP client at n8n-ops-mcp and your running n8n instance becomes tools the agent can call over the n8n Public API: workflows, executions, schedules, webhooks, tags, and credential metadata. It is built for operating the flows you already run (triage failed executions, find drift, scan for security risks) rather than indexing n8n's node catalog to build new ones. It differs from a docs or builder tool in that read tools are always on while every write hides behind N8N_ENABLE_EDIT and destructive ops confirm-gate and snapshot first, so the same package is safe to hand a read-only agent or an operator with edit unlocked. It ships as a stdio MCP adapter (n8nctrl mcp or the back-compat n8n-ops-mcp bin), a read-only CLI (n8nctrl) for shells and cron, and a first-class OpenClaw plugin, with no hard dependency on a specific model or harness.",
+    "what": "The adapter uses the n8n Public API to inspect workflows, executions, schedules, webhooks, tags, and credential metadata. Writes require N8N_ENABLE_EDIT and confirmation. Destructive operations snapshot first. The package also provides a read-only CLI and an OpenClaw plugin.",
     "proof": {
       "type": "session",
       "label": "representative session · claude + n8n-ops-mcp",
@@ -1139,7 +1139,7 @@ export const PAGES: Record<string, ToolPage> = {
       ],
       "caption": "Representative session. Illustrative values, RFC 5737 addresses. Credentials stay in memory and are redacted from logs; nothing leaves your box."
     },
-    "what": "Point any MCP client at adguard-mcp and your self-hosted AdGuard Home becomes tools the agent can call: read status, stats, the DNS query log, filter lists, named clients, DNS config, and a check_host lookup that shows exactly what AdGuard would do with a hostname. The reason it exists is that the raw AdGuard Home API has no agent-safety layer, so every endpoint (including the ones that disable all blocking or wipe your rules) is one hallucinated call away. adguard-mcp differs by encoding those endpoints as typed tools behind a three-tier gate, keeping reads open, requiring confirm: true on writes, and requiring both confirm: true and destructive: true on destructive ops, while resolving any number of instances from env vars so one tool call can target a non-default box or drive AdGuardHome Sync.",
+    "what": "The adapter resolves AdGuard Home instances from environment variables so calls can target a specific server. The check_host tool previews filtering for a hostname. Writes require confirm: true, with destructive: true also required for destructive operations.",
     "capabilities": {
       "title": "33 tools across three gating tiers",
       "groups": [
@@ -1280,7 +1280,7 @@ export const PAGES: Record<string, ToolPage> = {
       "refHref": "https://github.com/lidless-labs/immichctrl#tools"
     },
     "setup": {
-      "install": "npm i -g immich-mcp   (or npx -y immich-mcp, no install)",
+      "install": "npm i -g immich-mcp",
       "env": "Set IMMICH_BASE_URL (note the /api suffix) and IMMICH_API_KEY from Account Settings > API Keys. IMMICH_ALLOW_WRITES defaults to false; set true to expose write and delete tools. Optional: IMMICH_UPLOAD_BASE_DIR to allow confined path uploads, IMMICH_VERIFY_SSL=false for self-signed certs.",
       "configLabel": "MCP client config",
       "config": "{ \"mcpServers\": { \"immich-mcp\": { \"command\": \"npx\", \"args\": [\"-y\", \"immich-mcp\"], \"env\": { \"IMMICH_BASE_URL\": \"https://photos.example.com/api\", \"IMMICH_API_KEY\": \"YOUR_KEY\", \"IMMICH_ALLOW_WRITES\": \"false\" } } } }"
@@ -1311,7 +1311,7 @@ export const PAGES: Record<string, ToolPage> = {
   },
   "jellyfin-mcp": {
     "kind": "ctrl",
-    "value": "Operating a Jellyfin server means dashboard-hopping: click into Sessions to see who is watching, click into another pane to pause a stream, click again to scan a library. jellyctrl hands your agent a typed control surface over stdio so \"pause whatever is playing in the living room\" or \"scan the Movies library\" becomes one tool call, with every destructive action gated behind explicit confirmation.",
+    "value": "Inspect Jellyfin libraries and sessions, manage playback, and run server tasks from an MCP client or shell.",
     "meta": [
       "56 tools",
       "read + write",
@@ -1320,7 +1320,7 @@ export const PAGES: Record<string, ToolPage> = {
       "Node 20+",
       "MIT"
     ],
-    "what": "Point any MCP client at jellyctrl (published to npm as jellyfin-mcp) and your Jellyfin media server becomes tools an agent can call: list active sessions, pause or cast a stream, scan a library, prune Continue Watching, run a scheduled task, or manage users, all as schema-validated tool calls instead of raw REST or dashboard clicks. It exists because inspecting and operating a running media server from a shell, cron, CI, or an agent is faster than clicking through the web UI, and because an agent can chain those steps end to end. Unlike a generic HTTP tool or a hand-written script, jellyctrl exposes 56 typed tools split into read-only discovery and reporting versus write operations, with every destructive or privileged call gated behind a confirm: true flag and a destructiveHint annotation so clients can route it to human approval. The same core also ships a jellyctrl CLI for the read and report commands, so shells and cron share one config with the MCP surface.",
+    "what": "The npm package jellyfin-mcp 0.4.3 exposes 56 tools, and the current main branch exposes 66. Destructive and privileged calls require confirmation. The jellyctrl CLI shares the MCP configuration and provides read and reporting commands for scripts and cron jobs.",
     "proof": {
       "type": "session",
       "label": "representative session · claude + jellyctrl",
@@ -1347,7 +1347,7 @@ export const PAGES: Record<string, ToolPage> = {
       "caption": "Representative session. Illustrative values, RFC 5737 addresses. Destructive and bulk actions require confirm: true; the tool talks HTTP to your server only."
     },
     "capabilities": {
-      "title": "56 tools across the server",
+      "title": "56 tools in the npm release",
       "groups": [
         {
           "name": "System & libraries",
@@ -1410,37 +1410,32 @@ export const PAGES: Record<string, ToolPage> = {
   },
   "eero-cli": {
     "kind": "cli",
-    "value": "Your eero mesh only bends to a phone app, so blocking a device or fencing a kid's TV means tapping through screens you cannot script. eero-cli hands the network to your shell: non-interactive SMS auth, filtered device listing, profiles and schedules, and single or bulk blocking, all runnable from a terminal or an agent.",
+    "value": "Manage an eero mesh from the shell with scripted login, device filtering, and blocking.",
     "meta": [
-      "11 commands",
       "Python 3.12+",
       "--json reads",
       "read-only status",
       "wraps eero-api",
       "MIT"
     ],
-    "what": "eero-cli is a small terminal CLI for managing devices on an eero mesh network from a real shell instead of the mobile app. It exists because eero ships no public API and no desktop control surface, so any scripted or agent-driven network task means tapping through a phone. It differs from the raw reverse-engineered libraries by adding a two-step, non-interactive SMS or email auth flow that survives across separate shell invocations, regex and MAC-prefix device filtering, profile and schedule management, single and bulk blocking, and honest documentation of the operations eero's backend silently refuses. It wraps eero-api, the most actively maintained reverse-engineered Python client, and every read command supports --json for scripting.",
+    "what": "The tagged v0.1.1 release has six subcommands. The current master branch has 14, including expanded profile and schedule controls. Reads support JSON output for scripts.",
     "capabilities": {
-      "title": "11 commands across four groups",
+      "title": "Features on master",
       "groups": [
         {
           "name": "Auth",
-          "count": "1 command",
           "desc": "Two-step non-interactive SMS or email login; token written to ~/.config/eero/session.json at mode 0600."
         },
         {
           "name": "Devices",
-          "count": "3 commands",
           "desc": "List, rename, and filter devices by regex, MAC prefix, or online/offline state, with --json output."
         },
         {
           "name": "Blocking",
-          "count": "2 commands",
           "desc": "Block or unblock a single device, or bulk-block matching offline devices with block-cleanup."
         },
         {
           "name": "Profiles",
-          "count": "5 commands",
           "desc": "Create profiles, assign devices, set bedtime pause schedules, and block apps at the profile level."
         },
         {
@@ -1452,22 +1447,22 @@ export const PAGES: Record<string, ToolPage> = {
       "refHref": "https://github.com/lidless-labs/eero-cli#commands"
     },
     "setup": {
-      "install": "pipx install git+https://github.com/lidless-labs/eero-cli",
-      "env": "No env vars. Session token is stored at ~/.config/eero/session.json (mode 0600); re-run eero auth to reset. Requires Python 3.12+."
+      "install": "pipx install git+https://github.com/lidless-labs/eero-cli.git@v0.1.1",
+      "env": "Requires Python 3.12+ and pipx. The install command targets the tagged release. For the current source, replace @v0.1.1 with @master. The CLI saves its session token at ~/.config/eero/session.json with mode 0600."
     },
     "safety": "Destructive commands refuse to guess when a name or MAC matches more than one device, so a fuzzy match never blocks the wrong host. block-cleanup defaults to offline-only, skips already-blocked devices, and prompts before acting unless you pass -y. eero status and every --json read are strictly read-only. The README documents, verified end-to-end, that eero's backend exposes no working way to delete an offline device, so the CLI never pretends to.",
     "specs": [
       {
-        "n": "11",
-        "l": "commands"
+        "n": "6",
+        "l": "subcommands in v0.1.1"
       },
       {
         "n": "Py 3.12+",
         "l": "runtime"
       },
       {
-        "n": "1",
-        "l": "read-only status"
+        "n": "14",
+        "l": "subcommands on master"
       },
       {
         "n": "MIT",
@@ -1502,16 +1497,16 @@ export const PAGES: Record<string, ToolPage> = {
   },
   "soc-stack": {
     "kind": "app",
-    "value": "You want a real SOC to train on, test detections against, or run as a homelab, but wiring Wazuh, TheHive, Cortex, MISP, Zeek, and Suricata together by hand eats days and breaks on the next rebuild. soc-stack is one curl command on a Proxmox host that stands up all six in dedicated LXCs, cross-wired, in about 30 minutes.",
+    "value": "Deploy a self-hosted SOC lab on one Proxmox host with Wazuh, TheHive, Cortex, MISP, Zeek, and Suricata already connected.",
     "meta": [
-      "6 components",
-      "9 MCP servers",
+      "6 component groups",
+      "7 default MCP servers",
       "5 cross-wirings",
       "~30m deploy",
       "Proxmox LXC",
       "MIT"
     ],
-    "what": "soc-stack is a one-command, self-hosted SOC lab builder: run one curl on a Proxmox VE host and roughly 30 minutes later you have Wazuh (SIEM/XDR), TheHive + Cortex (case management + SOAR), MISP (threat intel), Zeek + Suricata (NSM + IDS), dashboards, and 9 MCP servers, each in its own unprivileged LXC and already wired to its peers. It exists because assembling six upstream tools plus the integrations between them (alert forwarding, analyzer wiring, IOC feeds, log shipping) is a multi-day project that has to be redone every rebuild. It differs from a single all-in-one SIEM appliance by treating the whole stack as one declarative, idempotent, agent-friendly deploy: components are the real upstream projects at pinned versions (not a fork), each lives in its own snapshot-able LXC, the run is non-interactive with structured JSON output, and state files (not a state backend) drive idempotent re-runs.",
+    "what": "SOC Stack deploys six component groups in dedicated Proxmox LXCs, including dashboards and seven default MCP servers. Two archived MCP integrations remain available as opt-ins. The installer pins upstream versions, wires integrations automatically, and supports non-interactive runs with structured JSON output. State files let it resume and skip components that are already deployed.",
     "proof": {
       "type": "session",
       "label": "representative session · agent SSHed into a Proxmox host",
@@ -1520,19 +1515,19 @@ export const PAGES: Record<string, ToolPage> = {
           "ask": "Stand up the full SOC lab on this Proxmox box, minimal preset, and give me back machine-readable results."
         },
         {
-          "call": "curl -sSL .../install.sh | sudo bash -s -- --components all --preset minimal --ip-mode dhcp --json-out /root/soc-stack.json --mcp-config-out /root/mcp-clients.json"
+          "call": "curl -sSL https://raw.githubusercontent.com/lidless-labs/soc-stack/main/install.sh | sudo bash -s -- --components all --preset minimal --ip-mode dhcp --json-out /root/soc-stack.json --mcp-config-out /root/mcp-clients.json"
         },
         {
           "ret": "[preflight] Proxmox VE 8.2 · bridge vmbr0 · storage local-lvm  ok\n[wazuh]          LXC 9001  192.0.2.11   deployed  verify ok\n[thehive-cortex] LXC 9002  192.0.2.12   deployed  verify ok\n[misp]           LXC 9003  192.0.2.13   deployed  verify ok\n[zeek-suricata]  LXC 9004  192.0.2.14   deployed  verify ok\n[dashboards]     LXC 9005  192.0.2.15   deployed  verify ok\n[mcp]            LXC 9006  192.0.2.16   deployed  verify ok\n[integrate] wazuh->thehive  misp->suricata  zeek->wazuh  thehive<->cortex  mcp<-peers  5/5 wired\n[done] 6/6 components  exit 0  -> /root/soc-stack.json  /root/mcp-clients.json"
         },
         {
-          "say": "Full stack is green in one pass: 6 LXCs deployed and verified, all 5 cross-component integrations wired, exit 0. soc-stack.json has every VMID, IP, and endpoint (secrets redacted), and mcp-clients.json is a paste-ready mcpServers block for all 9 security tools."
+          "say": "Full stack is green in one pass: 6 LXCs deployed and verified, all 5 cross-component integrations wired, exit 0. soc-stack.json has every VMID, IP, and endpoint (secrets redacted), and mcp-clients.json is a paste-ready mcpServers block for the seven default MCP servers."
         }
       ],
       "caption": "Representative full-stack run. Illustrative values, RFC 5737 addresses. Everything is self-hosted on hardware you control; no telemetry, no phone-home."
     },
     "capabilities": {
-      "title": "Six components, each in its own LXC",
+      "title": "Six component groups, each in its own LXC",
       "groups": [
         {
           "name": "Wazuh",
@@ -1561,27 +1556,27 @@ export const PAGES: Record<string, ToolPage> = {
         },
         {
           "name": "MCP servers",
-          "count": "9 servers",
-          "desc": "Wazuh, TheHive, Cortex, MISP, Zeek, Suricata, MITRE ATT&CK, Rapid7, and Sophos exposed to any MCP client over SSE via mcp-proxy."
+          "count": "7 default servers",
+          "desc": "Wazuh, TheHive, Cortex, MISP, Zeek, Suricata, and MITRE ATT&CK are available by default. The archived Rapid7 and Sophos integrations are opt-in."
         }
       ],
       "refHref": "https://github.com/lidless-labs/soc-stack"
     },
     "setup": {
-      "install": "curl -sSL https://raw.githubusercontent.com/solomonneas/soc-stack/main/install.sh | sudo bash",
+      "install": "curl -sSL https://raw.githubusercontent.com/lidless-labs/soc-stack/main/install.sh | sudo bash",
       "env": "Run as root on a Proxmox VE 7/8/9 host with a bridge (default vmbr0) and storage pool; needs ~12 GB free RAM and ~150 GB disk for the full stack at minimal preset. Tune with --components, --preset, --bridge, --storage, --ip-mode, and --manifest.",
       "configLabel": "agent-driven run",
-      "config": "curl -sSL .../install.sh | sudo bash -s -- \\\n  --components all --preset minimal \\\n  --ip-mode dhcp \\\n  --json-out /root/soc-stack.json \\\n  --mcp-config-out /root/mcp-clients.json"
+      "config": "curl -sSL https://raw.githubusercontent.com/lidless-labs/soc-stack/main/install.sh | sudo bash -s -- \\\n  --components all --preset minimal \\\n  --ip-mode dhcp \\\n  --json-out /root/soc-stack.json \\\n  --mcp-config-out /root/mcp-clients.json"
     },
-    "safety": "Non-interactive and idempotent: re-running with the same flags skips anything already deployed, and exit codes are stable (0 success, 1 preflight, 2 validation, 3 component failed, 4 integration failed, 5 mixed state). Generated credentials are rotated on deploy and stored root-only at mode 0600, result JSON is redacted unless you pass --include-secrets-json, and the 9 MCP servers bind to localhost unless you pass --mcp-bind-host 0.0.0.0. It is a lab tool that assumes a trusted host and internal bridge, not a hardened multi-tenant production SOC; the threat model lives in SECURITY.md.",
+    "safety": "Non-interactive and idempotent: re-running with the same flags skips anything already deployed, and exit codes are stable (0 success, 1 preflight, 2 validation, 3 component failed, 4 integration failed, 5 mixed state). Generated credentials are rotated on deploy and stored root-only at mode 0600, result JSON is redacted unless you pass --include-secrets-json, and the MCP servers bind to localhost unless you pass --mcp-bind-host 0.0.0.0. It is a lab tool that assumes a trusted host and internal bridge, not a hardened multi-tenant production SOC; the threat model lives in SECURITY.md.",
     "specs": [
       {
         "n": "6",
-        "l": "components"
+        "l": "component groups"
       },
       {
-        "n": "9",
-        "l": "MCP servers"
+        "n": "7",
+        "l": "default MCP servers"
       },
       {
         "n": "5",
@@ -1608,7 +1603,7 @@ export const PAGES: Record<string, ToolPage> = {
       "self-hosted",
       "MIT"
     ],
-    "what": "Hotwash is a self-hosted incident-response runbook tool that parses structured Markdown or Mermaid playbooks into an interactive React Flow graph and runs them on a real FastAPI execution engine, so a SOC analyst builds a runbook once and then executes it against a live incident with per-step status, timestamps, assignees, decisions, and attached evidence. It matters because a playbook in a wiki is read-only prose that someone re-types into a ticket, while every Hotwash run is queryable state and an audit trail. What sets it apart is that the same run is drivable by an LLM: the bundled hotwash-mcp Model Context Protocol server exposes the engine as tools, and a Wazuh ingest path turns alerts into an auto-started run or a human-review suggestion, so the design is human-and-agent-in-the-loop rather than a static diagram or a black-box SOAR.",
+    "what": "Hotwash parses Markdown or Mermaid playbooks into interactive runbooks. The FastAPI backend records step status, decisions, assignees, and evidence. Wazuh alerts can start a run or send a suggestion for review. The npm adapter hotwash-mcp 0.3.0 exposes 10 tools. Source main is 0.4.0, with 13 read-only tools or 25 when mutations are enabled on authenticated loopback HTTP.",
     "proof": {
       "type": "session",
       "label": "representative session · claude + hotwash-mcp",
@@ -1641,7 +1636,7 @@ export const PAGES: Record<string, ToolPage> = {
       "caption": "Representative session. Illustrative values, RFC 5737 addresses. Runs stay on your self-hosted backend; destructive tools require confirm: true."
     },
     "capabilities": {
-      "title": "10 MCP tools plus the run engine",
+      "title": "Published adapter and run engine",
       "groups": [
         {
           "name": "Playbooks",
@@ -1675,16 +1670,16 @@ export const PAGES: Record<string, ToolPage> = {
       "refHref": "https://github.com/lidless-labs/hotwash#tools"
     },
     "setup": {
-      "install": "npx -y hotwash-mcp   # points at a running Hotwash backend; web app runs from source (npm run dev + uvicorn)",
-      "env": "MCP server reads HOTWASH_URL (default http://localhost:8000), optional HOTWASH_API_KEY, and HOTWASH_TIMEOUT (default 30s).",
+      "install": "npx -y hotwash-mcp",
+      "env": "The npm adapter needs Node 20 or newer and a running Hotwash backend. Start the web app and backend from source using the repository Quick Start. Set HOTWASH_URL (default http://localhost:8000), HOTWASH_API_KEY if the backend requires it, and optionally HOTWASH_TIMEOUT (default 30s).",
       "configLabel": "MCP client config",
       "config": "{ \"mcpServers\": { \"hotwash\": { \"command\": \"npx\", \"args\": [\"-y\", \"hotwash-mcp\"], \"env\": { \"HOTWASH_URL\": \"http://localhost:8000\" } } } }"
     },
-    "safety": "Self-hosted: runs live on your own FastAPI backend, nothing leaves the box. The three destructive MCP tools (cancel_run, accept_suggestion, dismiss_suggestion) refuse to act unless the caller passes confirm: true, so an agent cannot abandon a run or burn the suggestion queue by accident. Wazuh mode=suggest mappings route to a human-review queue by design, and the ingest webhook is HMAC-authenticated.",
+    "safety": "The published adapter requires confirm: true for cancel_run, accept_suggestion, and dismiss_suggestion. On source main, stdio stays read-only. Mutation tools require an authenticated loopback HTTP listener and HOTWASH_MCP_ALLOW_MUTATIONS=true. Wazuh suggestion mappings use the review queue, and the ingest webhook authenticates requests with HMAC.",
     "specs": [
       {
         "n": "10",
-        "l": "MCP tools"
+        "l": "published MCP tools"
       },
       {
         "n": "3",
@@ -1785,7 +1780,8 @@ export const PAGES: Record<string, ToolPage> = {
     "value": "When you already favor a suspect, every new indicator reads like confirmation and the analysis quietly becomes a defense of your first guess. Intel Workbench runs Analysis of Competing Hypotheses in the browser: score each piece of evidence against every hypothesis, let inconsistency (not agreement) pick the winner, and tag it all to MITRE ATT&CK before you write the estimate.",
     "meta": [
       "ACH matrix",
-      "691 ATT&CK techniques",
+      "706 ATT&CK techniques",
+      "ATT&CK v20.1",
       "12-bias checklist",
       "ICD 203 bands",
       "offline-first",
@@ -1795,7 +1791,7 @@ export const PAGES: Record<string, ToolPage> = {
     "proof": {
       "type": "none"
     },
-    "what": "Intel Workbench is an offline-first browser workbench that puts the Analysis of Competing Hypotheses structured analytic technique in front of a CTI analyst: an evidence-vs-hypothesis matrix where each cell is rated Consistent, Inconsistent, Neutral, or Not Applicable, and the hypothesis with the fewest weighted inconsistencies is flagged as preferred. It exists because the discipline that separates real intelligence work from a hunch, disprove rather than prove, plus explicit bias review and calibrated estimative language, usually lives in a PDF primer instead of the tool you actually work in. It differs from a note-taking or ticketing setup by being a single-page React app with no backend at all: state persists to localStorage under intel-workbench-projects, MITRE ATT&CK is vendored locally so tagging works with the network off, and a finished assessment exports to JSON for backup or Markdown for the report, with ATT&CK technique IDs carried through.",
+    "what": "The matrix rates each piece of evidence as Consistent, Inconsistent, Neutral, or Not Applicable for each hypothesis. Weighted inconsistencies determine the preferred hypothesis. Assessments stay in browser storage and export to JSON or Markdown with ATT&CK technique IDs intact.",
     "capabilities": {
       "title": "The analyst's desk, in five parts",
       "groups": [
@@ -1806,8 +1802,8 @@ export const PAGES: Record<string, ToolPage> = {
         },
         {
           "name": "MITRE ATT&CK tagging",
-          "count": "691 techniques",
-          "desc": "Tag evidence and hypotheses against the vendored Enterprise matrix (691 techniques, 14 tactics); search by ID, name, or tactic, offline."
+          "count": "706 techniques",
+          "desc": "Tag evidence and hypotheses against the vendored ATT&CK v20.1 Enterprise matrix with 706 techniques and 14 tactics. Search by ID, name, or tactic while offline."
         },
         {
           "name": "Cognitive bias checklist",
@@ -1840,7 +1836,7 @@ export const PAGES: Record<string, ToolPage> = {
         "l": "ACH rating scale"
       },
       {
-        "n": "691",
+        "n": "706",
         "l": "ATT&CK techniques"
       },
       {
@@ -1859,21 +1855,21 @@ export const PAGES: Record<string, ToolPage> = {
   },
   "proxguard": {
     "kind": "app",
-    "value": "You suspect your Proxmox host is soft in a few places, but \"run the CIS Benchmark by hand\" never happens. ProxGuard takes your actual config files, grades your posture A-to-F against 16 CIS-backed rules, and hands back a copy-paste fix for every failure.",
+    "value": "Grade Proxmox VE configuration against 17 checks and generate remediation commands in the browser.",
     "meta": [
-      "16 CIS-backed rules",
+      "17 audit rules",
       "6 scored categories",
       "browser-only",
       "no data leaves the box",
-      "TypeScript 5",
+      "Node 22+",
       "MIT"
     ],
-    "what": "ProxGuard is a browser-based Proxmox VE security auditor: you paste your real config files (sshd_config, cluster.fw, user.cfg, storage.cfg, and the API token list) and it grades your security posture across six weighted categories, then generates a remediation script for every failed check. It exists because Proxmox hosts drift toward insecure defaults (root SSH, ACCEPT firewall policy, no 2FA) and nobody hand-walks the CIS Benchmark. What sets it apart: every rule traces to a CIS Debian 11 or Proxmox-specific standard, the whole audit runs client-side so no config ever leaves your machine, and it doubles as a firewall visualizer that flags shadowing, contradictions, and unreachable rules before they bite.",
+    "what": "ProxGuard audits six weighted categories using the configuration files you supply. It maps findings to CIS Debian 11 and Proxmox-specific checks and generates a script with a dry-run option. The firewall visualizer flags shadowed, contradictory, and unreachable rules.",
     "proof": {
       "type": "none"
     },
     "capabilities": {
-      "title": "16 rules across 6 scored categories",
+      "title": "17 rules across 6 scored categories",
       "groups": [
         {
           "name": "SSH hardening",
@@ -1902,8 +1898,8 @@ export const PAGES: Record<string, ToolPage> = {
         },
         {
           "name": "API tokens",
-          "count": "2 rules",
-          "desc": "Full-admin token privileges and tokens without expiration. Weighted 5%."
+          "count": "3 rules",
+          "desc": "Full-admin privileges, tokens without expiration, and unrestricted web UI and API access. Weighted 5%."
         },
         {
           "name": "Firewall conflict detection",
@@ -1915,15 +1911,15 @@ export const PAGES: Record<string, ToolPage> = {
     },
     "setup": {
       "install": "git clone https://github.com/lidless-labs/proxguard.git && cd proxguard && npm install && npm run dev",
-      "env": "No env or backend to configure. Requires Node 20+. Open http://localhost:5190, go to the Audit tab, and paste your Proxmox config files (or load a built-in demo config).",
+      "env": "Requires Node 22 or newer. Open http://localhost:5173, select Audit, and paste your Proxmox config files or load a demo configuration.",
       "configLabel": "Config files it reads",
       "config": "/etc/ssh/sshd_config\n/etc/pve/firewall/cluster.fw\n/etc/pve/user.cfg\n/etc/pve/storage.cfg\npveum apitoken list"
     },
     "safety": "Everything runs client-side in the browser. Pasted config files are parsed in-page and never sent to any server, so credentials, firewall layouts, and token lists stay on your machine. The tool is read-only: it grades and generates remediation scripts for you to run yourself, it never touches or writes to the Proxmox host.",
     "specs": [
       {
-        "n": "16",
-        "l": "CIS-backed rules"
+        "n": "17",
+        "l": "audit rules"
       },
       {
         "n": "6",
@@ -1945,7 +1941,7 @@ export const PAGES: Record<string, ToolPage> = {
   },
   "watchtower": {
     "kind": "dashboard",
-    "value": "During an incident you are tab-hopping between the LibreNMS UI, the Proxmox console, and a Grafana tab, rebuilding the same picture every time. Watchtower folds device status, topology, interface load, VM health, and the alert feed into one live console that already knows what a homelab operator wants to see.",
+    "value": "Monitor device health, network topology, interface traffic, and VM status in one self-hosted dashboard.",
     "meta": [
       "self-hosted",
       "LibreNMS + Proxmox",
@@ -1957,7 +1953,7 @@ export const PAGES: Record<string, ToolPage> = {
     "proof": {
       "type": "none"
     },
-    "what": "Watchtower is a self-hosted Network Operations Center dashboard for homelab and small-network operators. It exists because the raw LibreNMS UI is built for engineers who live in it and Grafana makes you hand-wire every panel and query before you see a single device, so Watchtower is the opinionated middle: one console that ships with the NOC view already assembled. It reads LibreNMS and Proxmox through their APIs on a schedule, caches current state in Redis, stores history in InfluxDB, and pushes changes to the browser over WebSockets so device status, interface graphs, topology, and alerts stay current without a page refresh. The frontend is React 18 and TypeScript; the backend is a FastAPI service on Python 3.12 with APScheduler driving the polling loop. It is a read-and-present layer on top of your existing stack, not an SNMP poller or a VM manager, and it runs entirely on a machine you control. It is a work in progress, run from source, and not published to any package registry.",
+    "what": "Watchtower polls LibreNMS and Proxmox. Redis caches current state, InfluxDB stores historical measurements, and WebSockets push updates to the browser. The React frontend and Python 3.12 FastAPI backend run from source.",
     "capabilities": {
       "title": "What it watches",
       "groups": [
@@ -1990,10 +1986,11 @@ export const PAGES: Record<string, ToolPage> = {
       "refHref": "https://github.com/lidless-labs/watchtower"
     },
     "setup": {
-      "install": "git clone https://github.com/lidless-labs/watchtower.git && cd watchtower",
-      "env": "Docker Compose brings up Redis and InfluxDB (set WATCHTOWER_INFLUXDB_PASSWORD and WATCHTOWER_INFLUXDB_ADMIN_TOKEN first). Point config/config.yaml at your LibreNMS and Proxmox instances.",
-      "configLabel": "config/config.yaml",
-      "config": "data_sources:\n  librenms:\n    url: \"http://librenms.example.internal\"\n    api_key: \"<your-librenms-api-key>\"\n  proxmox:\n    url: \"https://proxmox.example.internal:8006\"\n    token_id: \"watchtower@pam!monitoring\"\n    token_secret: \"<your-token-secret>\""
+      "install": "git clone https://github.com/lidless-labs/watchtower.git\ncd watchtower\n(cd backend && python3.12 -m venv venv && venv/bin/pip install -r requirements.txt) &&\n  (cd frontend && npm install) &&\n  cp .env.example .env &&\n  cp config/config.example.yaml config/config.yaml &&\n  cp config/topology.example.yaml config/topology.yaml",
+      "env": "Set WATCHTOWER_INFLUXDB_PASSWORD and WATCHTOWER_INFLUXDB_ADMIN_TOKEN in .env. Edit config/config.yaml with your LibreNMS and Proxmox connection details and a randomly generated auth.jwt_secret. Run both startup blocks from the repository root, in separate terminals.",
+      "configLabel": "Start Redis, InfluxDB, and the backend",
+      "config": "docker compose up -d && (cd backend && venv/bin/uvicorn app.main:app --reload)",
+      "start": { "label": "04 · start the frontend", "command": "cd frontend && npm run dev" }
     },
     "safety": "Self-hosted and local-only: everything runs on a machine you control, with no hosted SaaS and nothing leaving the box. It is a read-and-present layer over LibreNMS and Proxmox, so it does not poll SNMP or manage VMs itself. Access is gated by JWT authentication with role-based permissions, and integration credentials live in your own config file.",
     "specs": [

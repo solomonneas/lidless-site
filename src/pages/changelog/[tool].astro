@@ -1,8 +1,7 @@
 ---
 import { marked } from 'marked';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { TOOLS, TOOL_SLUGS } from '../../lib/tools.ts';
-import { PAGES } from '../../lib/tool-pages.ts';
+import { TOOLS } from '../../lib/tools.ts';
 import { getReleasePosts, releaseAnchor, type ReleasePost } from '../../lib/releases.ts';
 import { SITE } from '../../lib/site.ts';
 import { graph, breadcrumbLd, canonicalFor } from '../../lib/seo.ts';
@@ -18,7 +17,7 @@ export async function getStaticPaths() {
     arr.push(p);
     byTool.set(p.toolSlug, arr);
   }
-  return TOOL_SLUGS.map((toolSlug) => ({
+  return TOOLS.map(({ slug: toolSlug }) => ({
     params: { tool: toolSlug },
     props: { releases: byTool.get(toolSlug) ?? [] },
   }));
@@ -49,7 +48,7 @@ const jsonLd = graph([
   },
   breadcrumbLd([
     { name: 'Lidless', url: 'https://lidless.dev' },
-    { name: meta.name, url: `https://lidless.dev/${meta.slug}` },
+    { name: meta.name, url: meta.href ?? `https://lidless.dev/${meta.slug}` },
     { name: 'Changelog', url: canonical },
   ]),
 ]);
@@ -71,8 +70,8 @@ const rendered = await Promise.all(
         <h1><span class="mono">{meta.name}</span> <span class="ver">changelog</span></h1>
         <p class="lede">
           Every {meta.name} release, newest first.
-          {PAGES[meta.slug] ? <a href={`/${meta.slug}`}>About {meta.name}</a> : null}
-          {PAGES[meta.slug] ? ' \u00b7 ' : null}<a href={meta.repo}>GitHub repo</a>
+          <a href={meta.href ?? `/${meta.slug}`}>About {meta.name}</a>
+          {' \u00b7 '}<a href={meta.repo}>GitHub repo</a>
         </p>
       </div></div>
     </header>
@@ -81,7 +80,7 @@ const rendered = await Promise.all(
       {rendered.length === 0 && (
         <section class="sec">
           <h2 class="label">No releases</h2>
-          <p class="empty-note">No releases found for {meta.name} in this build. See the <a href={meta.repo}>releases on GitHub</a>.</p>
+          <p class="empty-note">No releases found for {meta.name} in this build. See the <a href={`${meta.repo}/releases`}>releases on GitHub</a>.</p>
         </section>
       )}
 

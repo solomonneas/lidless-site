@@ -6,10 +6,10 @@
 // trailingSlash:'never' and the sitemap). Keep `slug` URL-safe and unique.
 
 /** Lifecycle maturity for a tool, drives the badge on its card. */
-export type Lifecycle = 'Active' | 'WIP' | 'Experimental';
+export type Lifecycle = 'Active' | 'WIP' | 'Experimental' | 'Archived';
 
 /** Top-level grouping for the filterable card grid. */
-export type Category = 'Security / SOC' | 'Threat Intelligence & OSINT' | 'Network' | 'Homelab';
+export type Category = 'Security / SOC' | 'Threat Intelligence & OSINT' | 'Network' | 'Homelab' | 'Maintainer tooling';
 
 export interface Tool {
   /** Display name, e.g. "wazuh-mcp". */
@@ -29,6 +29,8 @@ export interface Tool {
    * Scoped packages keep their @scope/ prefix.
    */
   npm: string | null;
+  /** Audited npm version, GitHub release fallback, or a tag ahead of GitHub releases. */
+  release?: { npm?: string; github?: string; tag?: string };
   /**
    * Canonical external home for a tool that lives on its own site (or only on
    * GitHub) rather than a /<slug> page here. When set, the grid card links out
@@ -38,19 +40,28 @@ export interface Tool {
 }
 
 const GH = 'https://github.com/lidless-labs';
-const SOLO_GH = 'https://github.com/solomonneas';
 
 export const TOOLS: Tool[] = [
   // ---- SECURITY / SOC ----
   {
+    name: 'soc-stack',
+    slug: 'soc-stack',
+    oneLiner: 'Deploy six SOC component groups on Proxmox, including seven default MCP servers and two archived opt-ins.',
+    lifecycle: 'Active',
+    category: 'Security / SOC',
+    repo: `${GH}/soc-stack`,
+    npm: null,
+  },
+  {
     name: 'wazuh-mcp',
     slug: 'wazuh-mcp',
     oneLiner:
-      'Read your Wazuh SIEM from your agent: alerts, agents, and CVEs, read-only.',
+      'Query alerts, agents, and CVEs from Wazuh through 46 read-only MCP tools.',
     lifecycle: 'Active',
     category: 'Security / SOC',
     repo: `${GH}/wazuh-mcp`,
     npm: 'wazuh-mcp',
+    release: { npm: '3.0.0' },
   },
   {
     name: 'misp-mcp',
@@ -112,7 +123,7 @@ export const TOOLS: Tool[] = [
     oneLiner: 'Let your agent author Maltego .mtgx graphs and run whois, DNS, ASN, and crt.sh lookups.',
     lifecycle: 'Active',
     category: 'Threat Intelligence & OSINT',
-    repo: `${SOLO_GH}/maltego-mcp`,
+    repo: `${GH}/maltego-mcp`,
     npm: 'maltego-mcp',
   },
   {
@@ -121,7 +132,7 @@ export const TOOLS: Tool[] = [
     oneLiner: 'AI threat-intel briefings: BLUF reports, ATT&CK mapping, and IOC extraction.',
     lifecycle: 'Active',
     category: 'Threat Intelligence & OSINT',
-    repo: `${SOLO_GH}/cyberbrief`,
+    repo: `${GH}/cyberbrief`,
     npm: null,
   },
   {
@@ -130,7 +141,7 @@ export const TOOLS: Tool[] = [
     oneLiner: 'Browser-native ACH workbench: ATT&CK tagging, ICD 203 confidence, local-only.',
     lifecycle: 'Active',
     category: 'Threat Intelligence & OSINT',
-    repo: `${SOLO_GH}/intel-workbench`,
+    repo: `${GH}/intel-workbench`,
     // Offline-first React SPA (private package, not published). Run from source.
     npm: null,
   },
@@ -140,8 +151,9 @@ export const TOOLS: Tool[] = [
     oneLiner: 'Build IR playbooks as flowcharts and run them step by step, agent-drivable.',
     lifecycle: 'Active',
     category: 'Security / SOC',
-    repo: `${SOLO_GH}/hotwash`,
-    npm: null,
+    repo: `${GH}/hotwash`,
+    npm: 'hotwash-mcp',
+    release: { npm: '0.3.0' },
   },
 
   // ---- NETWORK ----
@@ -153,6 +165,7 @@ export const TOOLS: Tool[] = [
     category: 'Network',
     repo: `${GH}/librenmsctrl`,
     npm: '@solomonneas/librenms-mcp',
+    release: { npm: '0.2.2', github: 'v0.2.1' },
   },
   {
     name: 'n8nctrl',
@@ -163,6 +176,7 @@ export const TOOLS: Tool[] = [
     category: 'Network',
     repo: `${GH}/n8nctrl`,
     npm: 'n8n-ops-mcp',
+    release: { npm: '0.14.3', github: 'v0.14.2' },
   },
   {
     name: 'watchtower',
@@ -171,7 +185,7 @@ export const TOOLS: Tool[] = [
       'NOC dashboard: device status, topology, and VM metrics via LibreNMS and Proxmox.',
     lifecycle: 'Active',
     category: 'Network',
-    repo: `${SOLO_GH}/watchtower`,
+    repo: `${GH}/watchtower`,
     npm: null,
   },
   {
@@ -180,19 +194,21 @@ export const TOOLS: Tool[] = [
     oneLiner: 'Drive the eero mesh API from the shell: SMS auth, device filtering, bulk block.',
     lifecycle: 'Active',
     category: 'Network',
-    repo: `${SOLO_GH}/eero-cli`,
+    repo: `${GH}/eero-cli`,
     npm: null,
+    release: { github: 'v0.1.1' },
   },
 
   // ---- HOMELAB ----
   {
     name: 'proxmox-mcp',
     slug: 'proxmox-mcp',
-    oneLiner: 'Operate Proxmox VMs, containers, and nodes from your agent, every write gated.',
+    oneLiner: 'Operate Proxmox VMs, containers, and nodes with 96 published tools and gated writes.',
     lifecycle: 'Active',
     category: 'Homelab',
     repo: `${GH}/proxmox-mcp`,
     npm: '@solomonneas/proxmox-mcp',
+    release: { npm: '0.12.0', tag: 'v0.12.0' },
   },
   {
     name: 'adguardctrl',
@@ -202,6 +218,7 @@ export const TOOLS: Tool[] = [
     category: 'Homelab',
     repo: `${GH}/adguardctrl`,
     npm: '@solomonneas/adguard-mcp',
+    release: { npm: '0.3.2', github: 'v0.3.1' },
   },
   {
     name: 'proxguard',
@@ -209,18 +226,19 @@ export const TOOLS: Tool[] = [
     oneLiner: 'Audit Proxmox against CIS benchmarks: config parsers and remediation scripts.',
     lifecycle: 'Active',
     category: 'Homelab',
-    repo: `${SOLO_GH}/proxguard`,
+    repo: `${GH}/proxguard`,
     // Browser-based app (private package, not published). Run from source.
     npm: null,
   },
   {
-    name: 'soc-stack',
-    slug: 'soc-stack',
-    oneLiner: 'One command stands up a full SOC on Proxmox: Wazuh, TheHive, Cortex, MISP, Zeek, Suricata.',
+    name: 'lidless-proxmox',
+    slug: 'lidless-proxmox',
+    oneLiner: 'Installer scripts for self-hosted services on Proxmox VE.',
     lifecycle: 'Active',
-    category: 'Security / SOC',
-    repo: `${SOLO_GH}/soc-stack`,
+    category: 'Homelab',
+    repo: `${GH}/lidless-proxmox`,
     npm: null,
+    href: `${GH}/lidless-proxmox`,
   },
   {
     name: 'jellyctrl',
@@ -230,6 +248,7 @@ export const TOOLS: Tool[] = [
     category: 'Homelab',
     repo: `${GH}/jellyctrl`,
     npm: 'jellyfin-mcp',
+    release: { npm: '0.4.3' },
   },
   {
     name: 'immichctrl',
@@ -263,10 +282,32 @@ export const TOOLS: Tool[] = [
     href: 'https://cutsheet.dev',
   },
   {
+    name: 'effect-operator-kit',
+    slug: 'effect-operator-kit',
+    oneLiner: 'Shared Effect library for building and testing operator tools.',
+    lifecycle: 'Active',
+    category: 'Maintainer tooling',
+    repo: `${GH}/effect-operator-kit`,
+    npm: null,
+    href: `${GH}/effect-operator-kit`,
+    release: { github: 'v0.3.1' },
+  },
+  {
+    name: 'lidless-fleet-kit',
+    slug: 'lidless-fleet-kit',
+    oneLiner: 'Maintainer tooling for releases and consistency across Lidless repositories.',
+    lifecycle: 'Active',
+    category: 'Maintainer tooling',
+    repo: `${GH}/lidless-fleet-kit`,
+    npm: null,
+    href: `${GH}/lidless-fleet-kit`,
+    release: { github: 'v0.1.0' },
+  },
+  {
     name: 'portgrid',
     slug: 'portgrid',
     oneLiner: 'High-density port visualizer for LibreNMS, a modern replacement for the legacy SwitchMap.',
-    lifecycle: 'Active',
+    lifecycle: 'Archived',
     category: 'Network',
     repo: `${GH}/portgrid`,
     npm: null,
@@ -276,7 +317,7 @@ export const TOOLS: Tool[] = [
     name: 'samba-ad-migration',
     slug: 'samba-ad-migration',
     oneLiner: 'Automated migration of a Windows AD file share to Samba on Proxmox, with Winbind domain join and permission-preserving data copy.',
-    lifecycle: 'Active',
+    lifecycle: 'Archived',
     category: 'Homelab',
     repo: `${GH}/samba-ad-migration`,
     npm: null,
@@ -285,12 +326,7 @@ export const TOOLS: Tool[] = [
 ];
 
 /** Category order for rendering the grid groups. */
-export const CATEGORY_ORDER: Category[] = ['Security / SOC', 'Threat Intelligence & OSINT', 'Network', 'Homelab'];
+export const CATEGORY_ORDER: Category[] = ['Security / SOC', 'Threat Intelligence & OSINT', 'Network', 'Homelab', 'Maintainer tooling'];
 
 /** Slugs that have a local /<slug> page (external-home tools excluded), for the sitemap and link checks. */
 export const TOOL_SLUGS: string[] = TOOLS.filter((t) => !t.href).map((t) => t.slug);
-
-// Tool versions are rendered live from each repo's latest GitHub release tag in
-// src/pages/index.astro (see the `health` map), so there is no static version map
-// to drift. The old lidless-fleet-kit/bin/sync-versions.mjs target lived here and
-// is now obsolete for this file.

@@ -25,6 +25,7 @@ const CAT_SHORT: Record<string, string> = {
   'Threat Intelligence & OSINT': 'Intel',
   Network: 'Network',
   Homelab: 'Homelab',
+  'Maintainer tooling': 'Maintainers',
 };
 const cats = CATEGORY_ORDER.filter((c) => posts.some((p) => p.category === c));
 const toolCount = new Set(posts.map((p) => p.toolSlug)).size;

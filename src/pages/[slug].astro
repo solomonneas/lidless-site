@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { TOOLS } from '../lib/tools.ts';
 import { PAGES } from '../lib/tool-pages.ts';
 import { parseRepo } from '../lib/releases.ts';
-import { fetchLatestRelease, fetchCIStatus, fetchGitHubRepoData, formatRelativeDate } from '../lib/github-data.ts';
+import { fetchLatestRelease, fetchCIStatus, fetchGitHubRepoData } from '../lib/github-data.ts';
 import { softwareApplicationLd, organizationLd, absoluteImage, graph } from '../lib/seo.ts';
 
 export function getStaticPaths() {
@@ -37,8 +37,7 @@ const catAnchor: Record<string, string> = {
   Homelab: 'homelab',
 };
 
-// Repo health for the facts panel, fetched at build time. Fails soft: a row
-// shows a dash when GitHub has no data (no releases, no CI, rate limit).
+// Repo health for the facts panel, fetched at build time.
 const parsed = parseRepo(repo);
 const [repoData, release, ci] = parsed
   ? await Promise.all([
@@ -49,18 +48,22 @@ const [repoData, release, ci] = parsed
   : [null, null, null];
 const semver = release?.tag.match(/\d+\.\d+\.\d+/);
 const version = semver ? `v${semver[0]}` : null;
+const gitTag = tool.release?.tag;
+const githubVersion = gitTag ?? version ?? tool.release?.github;
+const npmVersion = tool.release?.npm;
 const ciLabel: Record<string, string> = { success: 'passing', failure: 'failing', pending: 'running', cancelled: 'cancelled', skipped: 'skipped' };
 const pushed = repoData?.updatedAt ?? null;
+const pushDate = pushed && new Date(pushed).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 // The hero install line is the first command of the setup block.
-const install = page.setup?.install?.split('#')[0].trim();
+const install = page.setup?.install?.split('\n')[0].split('#')[0].trim();
 // Tags under the CTAs: drop the ones the facts panel already shows.
 const specText = new Set(['mit', ...page.specs.map((s) => `${s.n} ${s.l}`.toLowerCase())]);
 const tags = page.meta.filter((m) => !specText.has(m.toLowerCase()) && !/^\d+ (tools|resources|prompts)$/i.test(m));
 const nums = page.specs.filter((s) => s.l.toLowerCase() !== 'license').slice(0, 4);
 
 // "More in <category>" and prev / next through the tools that have pages.
-const more = TOOLS.filter((t) => t.category === category && t.slug !== slug);
+const more = TOOLS.filter((t) => t.category === category && t.slug !== slug && t.lifecycle !== 'Archived');
 const paged = TOOLS.filter((t) => PAGES[t.slug]);
 const i = paged.findIndex((t) => t.slug === slug);
 const prev = paged[(i - 1 + paged.length) % paged.length];
@@ -99,9 +102,10 @@ const who: Record<string, string> = { ask: 'you', call: 'tool', ret: 'result', s
           <div class="k mono">at a glance</div>
           {nums.length > 0 && <div class="nums">{nums.map((s) => <div><b>{s.n}</b>{s.l}</div>)}</div>}
           <dl>
-            <div><dt>version</dt><dd class="mono">{version ?? '—'}</dd></div>
-            <div><dt>ci</dt><dd class:list={['mono', ci && `ci-${ci.status}`]}>{ci ? ciLabel[ci.status] : '—'}</dd></div>
-            <div><dt>last push</dt><dd class="mono">{pushed ? formatRelativeDate(pushed) : '—'}</dd></div>
+            {npmVersion && <div><dt>npm version</dt><dd class="mono">{npmVersion}</dd></div>}
+            {githubVersion && <div><dt>{gitTag ? 'Git tag' : 'GitHub release'}</dt><dd class="mono">{githubVersion}</dd></div>}
+            {ci && <div><dt>ci</dt><dd class:list={['mono', `ci-${ci.status}`]}>{ciLabel[ci.status]}</dd></div>}
+            {pushDate && <div><dt>last push</dt><dd class="mono"><time datetime={pushed}>{pushDate}</time></dd></div>}
             <div><dt>category</dt><dd class="mono">{category}</dd></div>
             <div><dt>package</dt><dd class="mono">{npm ? <a href={`https://www.npmjs.com/package/${npm}`}>npm &middot; {npm}</a> : 'run from source'}</dd></div>
             <div><dt>source</dt><dd class="mono"><a href={repo}>{parsed ? `${parsed.owner}/${parsed.repo}` : repo}</a></dd></div>
@@ -176,6 +180,9 @@ const who: Record<string, string> = { ask: 'you', call: 'tool', ret: 'result', s
             )}
             {page.setup.config && (
               <div class="step"><div class="k mono">03 &middot; {(page.setup.configLabel ?? 'client config').toLowerCase()}</div><div class="code"><pre class="term">{page.setup.config}</pre></div></div>
+            )}
+            {page.setup.start && (
+              <div class="step"><div class="k mono">{page.setup.start.label}</div><div class="code"><pre class="term">{page.setup.start.command}</pre></div></div>
             )}
           </div>
         </section>

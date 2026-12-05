@@ -31,6 +31,12 @@ export interface Tool {
   npm: string | null;
   /** Audited npm version, GitHub release fallback, or a tag ahead of GitHub releases. */
   release?: { npm?: string; github?: string; tag?: string };
+  /** Intent-rich SEO title (kept <= 50 chars so "<seoTitle> - Lidless" fits in 60 chars). */
+  seoTitle?: string;
+  /** Per-tool search keywords for meta keywords and SoftwareApplication JSON-LD. */
+  keywords?: string[];
+  /** SPDX license identifier when different from MIT. */
+  license?: string;
   /**
    * Canonical external home for a tool that lives on its own site (or only on
    * GitHub) rather than a /<slug> page here. When set, the grid card links out
@@ -46,6 +52,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'soc-stack',
     slug: 'soc-stack',
+    seoTitle: 'soc-stack: Proxmox SOC Lab Installer',
+    keywords: ['soc-stack', 'Proxmox SOC lab', 'self-hosted SOC', 'Wazuh', 'TheHive', 'Cortex', 'MISP', 'Zeek', 'Suricata', 'MCP server', 'blue team homelab'],
     oneLiner: 'Deploy six SOC component groups on Proxmox, including seven default MCP servers and two archived opt-ins.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -55,6 +63,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'wazuh-mcp',
     slug: 'wazuh-mcp',
+    seoTitle: 'wazuh-mcp: Read-Only Wazuh SIEM MCP Server',
+    keywords: ['wazuh-mcp', 'Wazuh MCP server', 'Wazuh SIEM', 'Claude Code Wazuh', 'read-only MCP', 'SOC automation', 'CVE lookup', 'CIS posture'],
     oneLiner:
       'Query alerts, agents, and CVEs from Wazuh through 46 read-only MCP tools.',
     lifecycle: 'Active',
@@ -66,6 +76,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'misp-mcp',
     slug: 'misp-mcp',
+    seoTitle: 'misp-mcp: MISP Threat Intel MCP Server',
+    keywords: ['misp-mcp', 'MISP MCP server', 'threat intelligence MCP', 'IOC correlation', 'MISP warninglists', 'CTI', 'AI agent'],
     oneLiner: 'Turn MISP threat intel into answers: events, correlations, and IOC exports on demand.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -75,6 +87,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'suricata-mcp',
     slug: 'suricata-mcp',
+    seoTitle: 'suricata-mcp: Suricata IDS & NSM MCP Server',
+    keywords: ['suricata-mcp', 'Suricata MCP server', 'EVE JSON alerts', 'IDS IPS MCP', 'Zeek NSM', 'threat hunting', 'network security'],
     oneLiner: 'Hunt Suricata and Zeek NSM logs from your agent: alerts, flows, and C2 analytics.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -84,6 +98,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'thehive-mcp',
     slug: 'thehive-mcp',
+    seoTitle: 'thehive-mcp: TheHive Incident Response MCP',
+    keywords: ['thehive-mcp', 'TheHive MCP server', 'TheHive 5', 'incident response MCP', 'SOAR', 'case management', 'Cortex analyzers'],
     oneLiner: 'Drive TheHive incident response from your agent: cases, alerts, tasks, observables.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -93,6 +109,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'cortex-mcp',
     slug: 'cortex-mcp',
+    seoTitle: 'cortex-mcp: Cortex Observable Analysis MCP',
+    keywords: ['cortex-mcp', 'thehive-cortex-mcp', 'Cortex MCP server', 'observable analysis', 'IOC enrichment', 'SOAR', 'TheHive'],
     oneLiner: 'Detonate an indicator and get one verdict: Cortex analyzers, confirm-gated.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -102,6 +120,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'mitre-mcp',
     slug: 'mitre-mcp',
+    seoTitle: 'mitre-mcp: MITRE ATT&CK MCP Server',
+    keywords: ['mitre-mcp', 'MITRE ATT&CK MCP server', 'ATT&CK mapping', 'threat group profiling', 'detection engineering', 'SOC'],
     oneLiner: 'Map alerts to ATT&CK and profile threat groups without leaving your agent.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -111,6 +131,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'zeek-mcp',
     slug: 'zeek-mcp',
+    seoTitle: 'zeek-mcp: Zeek & Suricata NSM MCP Server',
+    keywords: ['zeek-mcp', 'Zeek MCP server', 'Suricata NSM', 'conn.log', 'DNS tunneling', 'network threat hunting', 'traffic analysis'],
     oneLiner: 'Query and correlate Zeek and Suricata NSM logs from your agent.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -120,6 +142,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'maltego-mcp',
     slug: 'maltego-mcp',
+    seoTitle: 'maltego-mcp: Maltego OSINT & .mtgx MCP',
+    keywords: ['maltego-mcp', 'Maltego MCP server', 'mtgx graph', 'OSINT MCP', 'whois DNS ASN', 'crt.sh', 'threat intelligence'],
     oneLiner: 'Let your agent author Maltego .mtgx graphs and run whois, DNS, ASN, and crt.sh lookups.',
     lifecycle: 'Active',
     category: 'Threat Intelligence & OSINT',
@@ -129,6 +153,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'cyberbrief',
     slug: 'cyberbrief',
+    seoTitle: 'CyberBRIEF: AI Threat Intel Briefings',
+    keywords: ['CyberBRIEF', 'AI threat intelligence briefing', 'BLUF report', 'MITRE ATT&CK mapping', 'IOC extraction', 'CTI tool'],
     oneLiner: 'AI threat-intel briefings: BLUF reports, ATT&CK mapping, and IOC extraction.',
     lifecycle: 'Active',
     category: 'Threat Intelligence & OSINT',
@@ -138,6 +164,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'intel-workbench',
     slug: 'intel-workbench',
+    seoTitle: 'Intel Workbench: Browser ACH & ATT&CK Tool',
+    keywords: ['Intel Workbench', 'Analysis of Competing Hypotheses', 'ACH workbench', 'ICD 203', 'MITRE ATT&CK', 'threat intelligence'],
     oneLiner: 'Browser-native ACH workbench: ATT&CK tagging, ICD 203 confidence, local-only.',
     lifecycle: 'Active',
     category: 'Threat Intelligence & OSINT',
@@ -148,6 +176,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'hotwash',
     slug: 'hotwash',
+    seoTitle: 'hotwash: Incident Response Runbooks & MCP',
+    keywords: ['hotwash', 'hotwash-mcp', 'incident response runbooks', 'IR playbooks', 'SOAR', 'Wazuh', 'MCP server'],
     oneLiner: 'Build IR playbooks as flowcharts and run them step by step, agent-drivable.',
     lifecycle: 'Active',
     category: 'Security / SOC',
@@ -160,6 +190,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'librenmsctrl',
     slug: 'librenms-mcp',
+    seoTitle: 'librenmsctrl: LibreNMS CLI & MCP Server',
+    keywords: ['librenmsctrl', 'librenms-mcp', 'LibreNMS MCP server', 'LibreNMS CLI', 'network monitoring', 'SNMP', 'NetOps'],
     oneLiner: 'Pipe LibreNMS devices, ports, and alerts to shells, cron, and agents. Writes gated.',
     lifecycle: 'Active',
     category: 'Network',
@@ -170,6 +202,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'n8nctrl',
     slug: 'n8n-ops-mcp',
+    seoTitle: 'n8nctrl: n8n Workflow CLI & MCP Server',
+    keywords: ['n8nctrl', 'n8n-ops-mcp', 'n8n MCP server', 'n8n CLI', 'workflow automation', 'DevOps', 'AI agent'],
     oneLiner:
       'Drive n8n workflows from shells, cron, and agents: inspect, validate, run, audit.',
     lifecycle: 'Active',
@@ -181,6 +215,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'watchtower',
     slug: 'watchtower',
+    seoTitle: 'watchtower: LibreNMS & Proxmox NOC Dashboard',
+    keywords: ['watchtower', 'NOC dashboard', 'LibreNMS dashboard', 'Proxmox monitoring', 'network topology', 'self-hosted homelab'],
     oneLiner:
       'NOC dashboard: device status, topology, and VM metrics via LibreNMS and Proxmox.',
     lifecycle: 'Active',
@@ -191,6 +227,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'eero-cli',
     slug: 'eero-cli',
+    seoTitle: 'eero-cli: Python CLI for eero Mesh Wi-Fi',
+    keywords: ['eero-cli', 'eero mesh CLI', 'eero API Python', 'home network automation', 'mesh Wi-Fi'],
     oneLiner: 'Drive the eero mesh API from the shell: SMS auth, device filtering, bulk block.',
     lifecycle: 'Active',
     category: 'Network',
@@ -203,6 +241,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'proxmox-mcp',
     slug: 'proxmox-mcp',
+    seoTitle: 'proxmox-mcp: Proxmox VE MCP Server & CLI',
+    keywords: ['proxmox-mcp', 'Proxmox MCP server', 'Proxmox VE CLI', 'homelab MCP', 'LXC VM automation', 'Claude Code Proxmox'],
     oneLiner: 'Operate Proxmox VMs, containers, and nodes with 96 published tools and gated writes.',
     lifecycle: 'Active',
     category: 'Homelab',
@@ -213,6 +253,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'adguardctrl',
     slug: 'adguard-mcp',
+    seoTitle: 'adguardctrl: AdGuard Home CLI & MCP Server',
+    keywords: ['adguardctrl', 'adguard-mcp', 'AdGuard Home MCP server', 'AdGuard Home CLI', 'DNS filtering', 'homelab DNS'],
     oneLiner: 'Run AdGuard Home DNS filtering from shells and agents, destructive writes gated.',
     lifecycle: 'Active',
     category: 'Homelab',
@@ -223,6 +265,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'proxguard',
     slug: 'proxguard',
+    seoTitle: 'ProxGuard: Proxmox CIS Security Auditor',
+    keywords: ['ProxGuard', 'Proxmox security auditor', 'Proxmox CIS benchmark', 'Proxmox hardening', 'homelab security'],
     oneLiner: 'Audit Proxmox against CIS benchmarks: config parsers and remediation scripts.',
     lifecycle: 'Active',
     category: 'Homelab',
@@ -243,6 +287,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'jellyctrl',
     slug: 'jellyfin-mcp',
+    seoTitle: 'jellyctrl: Jellyfin CLI & MCP Server',
+    keywords: ['jellyctrl', 'jellyfin-mcp', 'Jellyfin MCP server', 'Jellyfin CLI', 'media server automation', 'homelab'],
     oneLiner: 'Drive Jellyfin libraries, sessions, and users from a CLI or MCP, writes gated.',
     lifecycle: 'Active',
     category: 'Homelab',
@@ -253,6 +299,8 @@ export const TOOLS: Tool[] = [
   {
     name: 'immichctrl',
     slug: 'immich-mcp',
+    seoTitle: 'immichctrl: Immich Photo CLI & MCP Server',
+    keywords: ['immichctrl', 'immich-mcp', 'Immich MCP server', 'Immich CLI', 'self-hosted photo management', 'homelab'],
     oneLiner: 'One typed control surface for Immich: search, albums, and duplicate audits.',
     lifecycle: 'Active',
     category: 'Homelab',
@@ -262,6 +310,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'vervet',
     slug: 'vervet',
+    license: 'Apache-2.0',
     oneLiner:
       'Threat hunting for Zeek and Suricata logs: explainable per-host risk with ATT&CK evidence chains.',
     lifecycle: 'Active',

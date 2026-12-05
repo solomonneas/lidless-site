@@ -4,7 +4,7 @@ import { TOOLS } from '../lib/tools.ts';
 import { PAGES } from '../lib/tool-pages.ts';
 import { parseRepo } from '../lib/releases.ts';
 import { fetchLatestRelease, fetchCIStatus, fetchGitHubRepoData } from '../lib/github-data.ts';
-import { softwareApplicationLd, organizationLd, absoluteImage, graph } from '../lib/seo.ts';
+import { softwareApplicationLd, organizationLd, breadcrumbLd, absoluteImage, graph } from '../lib/seo.ts';
 
 export function getStaticPaths() {
   return Object.keys(PAGES).map((slug) => ({ params: { slug } }));
@@ -14,21 +14,6 @@ const { slug } = Astro.params;
 const tool = TOOLS.find((t) => t.slug === slug)!;
 const page = PAGES[slug!]!;
 const { name, lifecycle, category, repo, npm } = tool;
-
-const pageUrl = `https://lidless.dev/${slug}`;
-const title = name;
-const description = page.value.replace(/\s+/g, ' ').slice(0, 155);
-const jsonLd = graph([
-  organizationLd(),
-  softwareApplicationLd({
-    name,
-    siteUrl: pageUrl,
-    description,
-    image: absoluteImage('https://lidless.dev', '/og-card.png'),
-    codeRepository: repo,
-    license: 'MIT',
-  }),
-]);
 
 const catAnchor: Record<string, string> = {
   'Security / SOC': 'security',
@@ -55,6 +40,41 @@ const ciLabel: Record<string, string> = { success: 'passing', failure: 'failing'
 const pushed = repoData?.updatedAt ?? null;
 const pushDate = pushed && new Date(pushed).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
+const pageUrl = `https://lidless.dev/${slug}`;
+const title = tool.seoTitle ?? name;
+const description = page.value.replace(/\s+/g, ' ').slice(0, 155);
+const keywords = tool.keywords ?? [name, category, 'Lidless Labs', 'open source'];
+const softwareVersion = npmVersion ?? githubVersion ?? undefined;
+const npmUrl = npm ? `https://www.npmjs.com/package/${npm}` : undefined;
+const appCategory =
+  category === 'Security / SOC' || category === 'Threat Intelligence & OSINT'
+    ? 'SecurityApplication'
+    : 'DeveloperApplication';
+const featureList = page.capabilities?.groups.map((g) => `${g.name}: ${g.desc}`);
+const jsonLd = graph([
+  organizationLd(),
+  softwareApplicationLd({
+    name,
+    siteUrl: pageUrl,
+    description,
+    image: absoluteImage('https://lidless.dev', '/og-card.png'),
+    applicationCategory: appCategory,
+    codeRepository: repo,
+    downloadUrl: npmUrl ?? `${repo}/releases`,
+    installUrl: `${pageUrl}#setup`,
+    softwareVersion,
+    license: tool.license ?? 'MIT',
+    keywords,
+    featureList,
+    sameAs: npmUrl ? [repo, npmUrl] : [repo],
+  }),
+  breadcrumbLd([
+    { name: 'Lidless Labs', url: 'https://lidless.dev' },
+    { name: category, url: `https://lidless.dev/#${catAnchor[category] ?? 'tools'}` },
+    { name, url: pageUrl },
+  ]),
+]);
+
 // The hero install line is the first command of the setup block.
 const install = page.setup?.install?.split('\n')[0].split('#')[0].trim();
 // Tags under the CTAs: drop the ones the facts panel already shows.
@@ -77,7 +97,7 @@ const envHtml = (page.setup?.env ?? '')
 
 const who: Record<string, string> = { ask: 'you', call: 'tool', ret: 'result', say: 'agent' };
 ---
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} keywords={keywords} markdownAlt={`https://lidless.dev/${slug}.md`} jsonLd={jsonLd}>
   <main>
     <header class="tp-hero">
       <div class="wrap">

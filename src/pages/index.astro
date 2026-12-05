@@ -2,14 +2,26 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, EXTERNAL } from '../lib/site.ts';
 import { TOOLS, CATEGORY_ORDER, type Category } from '../lib/tools.ts';
-import { graph, organizationLd, websiteLd } from '../lib/seo.ts';
+import { graph, organizationLd, websiteLd, itemListLd } from '../lib/seo.ts';
 import { fetchLatestRelease } from '../lib/github-data.ts';
 import { parseRepo } from '../lib/releases.ts';
 
-// Homepage JSON-LD: who we are + this site.
-const jsonLd = graph([organizationLd(), websiteLd('Lidless', 'https://lidless.dev')]);
-
 const current = TOOLS.filter((t) => t.lifecycle !== 'Archived');
+
+// Homepage JSON-LD: who we are + this site + active tool catalog ItemList.
+const jsonLd = graph([
+  organizationLd(),
+  websiteLd('Lidless', 'https://lidless.dev'),
+  itemListLd({
+    name: 'Lidless Labs open-source security, netops, and homelab tools',
+    url: 'https://lidless.dev',
+    items: current.map((t) => ({
+      name: t.name,
+      url: t.href ?? `https://lidless.dev/${t.slug}`,
+      description: t.oneLiner,
+    })),
+  }),
+]);
 
 // Prefer the audited npm version for package cards. Other cards show a GitHub release.
 const versions = new Map<string, string>();
@@ -44,7 +56,7 @@ const groups = [
   { id: 'archived', tab: 'Archived', label: 'Archived', tools: TOOLS.filter((t) => t.lifecycle === 'Archived') },
 ];
 ---
-<BaseLayout title={SITE.seoTitle} description={SITE.metaDescription} jsonLd={jsonLd}>
+<BaseLayout title={SITE.seoTitle} description={SITE.metaDescription} markdownAlt="https://lidless.dev/llms.txt" jsonLd={jsonLd}>
   <main>
     <header class="hero">
       <div class="wrap">

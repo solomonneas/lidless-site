@@ -99,23 +99,55 @@ export function softwareApplicationLd(opts: {
   siteUrl: string;
   description: string;
   image: string;
+  applicationCategory?: string;
+  operatingSystem?: string;
   codeRepository?: string;
+  downloadUrl?: string;
+  installUrl?: string;
   softwareVersion?: string;
   license?: string;
+  keywords?: string[];
+  featureList?: string[];
+  sameAs?: string[];
 }) {
   return {
     '@type': 'SoftwareApplication',
     name: opts.name,
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Linux, macOS, Windows',
+    applicationCategory: opts.applicationCategory ?? 'DeveloperApplication',
+    operatingSystem: opts.operatingSystem ?? 'Linux, macOS, Windows',
     description: opts.description,
     url: opts.siteUrl.replace(/\/+$/, ''),
     image: opts.image,
     ...(opts.codeRepository ? { codeRepository: opts.codeRepository } : {}),
+    ...(opts.downloadUrl ? { downloadUrl: opts.downloadUrl } : {}),
+    ...(opts.installUrl ? { installUrl: opts.installUrl } : {}),
     ...(opts.softwareVersion ? { softwareVersion: opts.softwareVersion } : {}),
     ...(opts.license ? { license: opts.license } : {}),
+    ...(opts.keywords && opts.keywords.length > 0 ? { keywords: opts.keywords.join(', ') } : {}),
+    ...(opts.featureList && opts.featureList.length > 0 ? { featureList: opts.featureList } : {}),
+    ...(opts.sameAs && opts.sameAs.length > 0 ? { sameAs: opts.sameAs } : {}),
     publisher: { '@id': `${FLEET.org.url}/#organization` },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  };
+}
+
+export function itemListLd(opts: {
+  name: string;
+  url: string;
+  items: { name: string; url: string; description?: string }[];
+}) {
+  return {
+    '@type': 'ItemList',
+    name: opts.name,
+    url: opts.url.replace(/\/+$/, ''),
+    numberOfItems: opts.items.length,
+    itemListElement: opts.items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      url: it.url,
+      ...(it.description ? { description: it.description } : {}),
+    })),
   };
 }
 

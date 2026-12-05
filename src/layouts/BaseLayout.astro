@@ -14,6 +14,9 @@ interface Props {
   /** Page-specific JSON-LD. Defaults to the site-level Organization + WebSite graph. */
   jsonLd?: object | object[];
   keywords?: string[];
+  ogImage?: string;
+  /** GEO lever: link to a plain-markdown alternate of the page. */
+  markdownAlt?: string;
   /**
    * Raw robots directive (e.g. "noindex, follow"). Rendered as an extra meta
    * tag after <Seo/> (which emits "index, follow" by default); crawlers apply
@@ -27,6 +30,8 @@ const {
   title: pageTitle,
   description = SITE.metaDescription ?? SITE.description,
   jsonLd,
+  ogImage,
+  markdownAlt,
   robots,
   keywords = [
     'Lidless',
@@ -67,7 +72,7 @@ const ld = jsonLd ?? graph([organizationLd(), websiteLd(SITE.name, SITE.url)]);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Seo siteName={SITE.name} title={title} description={description} keywords={keywords} jsonLd={ld} />
+    <Seo siteName={SITE.name} title={title} description={description} keywords={keywords} ogImage={ogImage} markdownAlt={markdownAlt} jsonLd={ld} />
     {robots && <meta name="robots" content={robots} />}
     <link rel="icon" href="/favicon.svg" />
     <!-- Fonts: Geist (body) + Geist Mono (names, labels, code) -->
